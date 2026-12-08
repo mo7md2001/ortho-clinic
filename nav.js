@@ -42,6 +42,24 @@
       if (b) b.addEventListener('click', () => { const w = /** @type {any} */ (window); if (w.toggleLang) w.toggleLang(); });
     }
 
+    const side = document.getElementById('sideHost');
+    if (side) {
+      side.innerHTML = `
+        <div class="side-inner">
+          <a class="brand" href="index.html">
+            <span class="m"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+            <div><b>${t('app_name')}</b><span>${t('doc_name')}</span></div>
+          </a>
+          <nav>
+            ${LINKS.map(([href, key]) => `<a href="${href}" class="${href === cur ? 'on' : ''}">${t(/** @type {any} */ (key))}</a>`).join('')}
+          </nav>
+          <button class="side-lang" id="langBtnSide" type="button">${t('lang_btn')}</button>
+          <div class="foot">${t('foot_saved')}<br>${t('foot_offline')}</div>
+        </div>`;
+      const sb = document.getElementById('langBtnSide');
+      if (sb) sb.addEventListener('click', () => { const w = /** @type {any} */ (window); if (w.toggleLang) w.toggleLang(); });
+    }
+
     const tabs = document.getElementById('tabsHost');
     if (tabs) {
       tabs.className = 'tabs';
