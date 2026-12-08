@@ -83,7 +83,7 @@
       return `<div class="srow">
         <span class="t">${esc(a.time || '—')}</span>
         <span class="n"><b>${esc(p ? pick(p.name) : '—')}</b><span>${esc(pick(a.kind))}</span></span>
-        ${p ? `<button class="chip mini" data-open="${p.id}">${t('file_btn')}</button>` : ''}
+        ${p ? `<span class="rowacts"><button class="chip mini" data-visit="${p.id}">${t('visit_btn')}</button><button class="chip mini" data-open="${p.id}">${t('file_btn')}</button></span>` : ''}
       </div>`;
     }).join('') : `<div class="empty">${t('empty_today')}</div>`;
   }
@@ -97,7 +97,7 @@
     $('#dueCount').textContent = t('count_cases', { n: rows.length });
     $('#overdueList').innerHTML = rows.length ? rows.map((/** @type {any} */ { c, d, p }) => `<div class="srow">
         <span class="n"><b>${esc(pick(p.name))}</b><span>${esc(typeName(c.type))} · ${esc(t('due_late', { n: Math.abs(d) }))} (${arDate(c.next)})</span></span>
-        <button class="chip mini" data-open="${p.id}">${t('file_btn')}</button>
+        <span class="rowacts"><button class="chip mini clay" data-chase="${p.id}">${t('chase_btn')}</button><button class="chip mini" data-visit="${p.id}">${t('visit_btn')}</button><button class="chip mini" data-open="${p.id}">${t('file_btn')}</button></span>
       </div>`).join('') : `<div class="empty">${t('empty_overdue')}</div>`;
   }
 
@@ -553,6 +553,62 @@
     });
   }
 
+  /* ---------- dashboard actions: pick a patient, chase ---------- */
+
+  function phoneIntl(/** @type {string} */ phone) {
+    const d = String(phone || '').replace(/[^\d+]/g, '');
+    if (!d) return '';
+    if (d.charAt(0) === '+') return d;
+    if (d.slice(0, 2) === '00') return '+' + d.slice(2);
+    if (d.charAt(0) === '0') return '+20' + d.slice(1);
+    return d;
+  }
+
+  function chaseSheet(/** @type {number} */ id) {
+    const p = patientById(id);
+    if (!p) return;
+    const tel = String(p.phone || '').replace(/[^\d+]/g, '');
+    const wa = phoneIntl(p.phone).replace('+', '');
+    const c = openCasesOf(id)[0];
+    const late = c && c.next ? Math.abs(dayDiff(c.next) || 0) : 0;
+    showSheet(`
+      <button class="close" id="sheetClose">${t('close')}</button>
+      <h2>${t('chase_title')}</h2>
+      <div class="meta">${esc(pick(p.name))}${p.phone ? ' · ' + esc(p.phone) : ''}${late ? ' · ' + esc(t('due_late', { n: late })) : ''}</div>
+      <div class="actions">
+        ${tel ? `<a class="btn clay" href="tel:${esc(tel)}">${t('chase_call')}</a>` : ''}
+        ${wa ? `<a class="btn ghost" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${t('chase_wa')}</a>` : ''}
+        <button class="btn ghost" type="button" data-open="${p.id}">${t('file_btn')}</button>
+      </div>
+      <p class="hint" style="margin-top:14px">${t('chase_hint')}</p>
+    `);
+  }
+
+  function pickPatient(/** @type {string} */ mode) {
+    const ps = DB.patients.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => pick(a.name).localeCompare(pick(b.name)));
+    if (!ps.length) { toast(t('empty_patients')); openPatientForm(0); return; }
+    showSheet(`
+      <button class="close" id="sheetClose">${t('close')}</button>
+      <h2>${mode === 'appt' ? t('pick_appt') : t('pick_visit')}</h2>
+      <form id="pf" class="form" novalidate>
+        <label class="field"><span>${t('f_patient')}</span>
+          <select name="pid">${ps.map((/** @type {any} */ p) => `<option value="${p.id}">${esc(pick(p.name))}${p.phone ? ' — ' + esc(p.phone) : ''}</option>`).join('')}</select>
+        </label>
+        <div class="actions">
+          <button class="btn clay" type="submit">${t('continue_btn')}</button>
+          <button class="btn ghost" type="button" id="cancelBtn">${t('cancel')}</button>
+        </div>
+      </form>
+    `);
+    const form = /** @type {HTMLFormElement} */ ($('#pf'));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const pid = Number(new FormData(form).get('pid') || 0);
+      if (!pid) return;
+      if (mode === 'appt') openApptForm(pid); else openVisitForm(pid, 0);
+    });
+  }
+
   /* ---------- export / import ---------- */
 
   function exportFile() {
@@ -617,12 +673,26 @@
     });
     document.addEventListener('click', e => {
       const el = /** @type {HTMLElement} */ (e.target);
+      const vBtn = el.closest('[data-visit]');
+      if (vBtn) { openVisitForm(Number(/** @type {HTMLElement} */ (vBtn).dataset.visit), 0); return; }
+      const cBtn = el.closest('[data-chase]');
+      if (cBtn) { chaseSheet(Number(/** @type {HTMLElement} */ (cBtn).dataset.chase)); return; }
       const row = el.closest('.prow');
       if (row) { openPatient(Number(/** @type {HTMLElement} */ (row).dataset.id)); return; }
       const openBtn = el.closest('[data-open]');
       if (openBtn) { openPatient(Number(/** @type {HTMLElement} */ (openBtn).dataset.open)); return; }
     });
     $('#topAddBtn').addEventListener('click', () => openPatientForm(0));
+    const quick = $('#quick');
+    if (quick) quick.addEventListener('click', e => {
+      const b = /** @type {HTMLElement} */ (e.target).closest('[data-act]');
+      if (!b) return;
+      const act = /** @type {HTMLElement} */ (b).dataset.act;
+      if (act === 'new-patient') openPatientForm(0);
+      else if (act === 'new-appt') pickPatient('appt');
+      else if (act === 'new-visit') pickPatient('visit');
+      else if (act === 'money') { const m = $('#money'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
     $('#sheet').addEventListener('click', onSheetClick);
     $('#drawer').addEventListener('click', e => { if (/** @type {HTMLElement} */ (e.target).id === 'drawer') closeSheet(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
@@ -636,41 +706,11 @@
     });
   }
 
-  /* install */
-  /** @type {any} */
-  let deferred = null;
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault(); deferred = e;
-    const b0 = $('#installBtn'); if (b0) b0.hidden = false;
-    const h = $('#installHint'); if (h) h.textContent = t('install_ready');
-  });
-  window.addEventListener('appinstalled', () => {
-    const h = $('#installHint'); if (h) h.textContent = t('install_done');
-    const b0 = $('#installBtn'); if (b0) b0.hidden = true;
-  });
-
   document.addEventListener('DOMContentLoaded', () => {
     Store.init();
     setLang(Store.getLang());
     wire();
     applyLang(getLang());
-    if (Store.memoryOnly()) {
-      const h = $('#installHint');
-      if (h) h.textContent = t('install_blocked');
-    }
-    const b0 = $('#installBtn');
-    if (b0) b0.addEventListener('click', async () => {
-      if (!deferred) {
-        const h = $('#installHint');
-        if (h) h.textContent = t('install_menu');
-        return;
-      }
-      deferred.prompt();
-      const { outcome } = await deferred.userChoice;
-      const h = $('#installHint');
-      if (h) h.textContent = outcome === 'accepted' ? t('install_started') : t('install_cancelled');
-      deferred = null; b0.hidden = true;
-    });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
