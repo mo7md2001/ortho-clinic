@@ -284,3 +284,17 @@ html[dir=ltr] .side .brand b,html[dir=ltr] .side .brand span,html[dir=ltr] .side
   .tabs a{display:block;font-size:11.5px;color:var(--muted);text-decoration:none;padding:2px 8px}
   .tabs a.on{color:var(--ink);font-weight:600}
 }
+
+/* desktop sidebar (identity: sidebar on desktop, bottom tabs on phone) */
+.shellmain{min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.side-lang{margin-top:16px;width:100%;background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.side-lang:hover{border-color:#fff}
+.side .brand{text-decoration:none;color:#fff}
+.side .brand span{color:rgba(255,255,255,.55)}
+.side .brand b{color:#fff}
+@media(min-width:901px){
+  #navHost{display:none}
+  .side{display:block}
+  .side .foot{margin-top:auto}
+  .pagefoot{padding-bottom:24px}
+}
