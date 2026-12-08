@@ -207,3 +207,15 @@ html[dir=ltr] .side .brand b,html[dir=ltr] .side .brand span,html[dir=ltr] .side
   .panel{padding:14px}
   .srow .t{width:52px}
 }
+
+/* ---------- تنبيه النسخة التجريبية ---------- */
+.demo{display:block;background:#FBF4E9;border:1px solid #EADCC6;border-inline-start:3px solid var(--clay);border-radius:8px;padding:9px 12px;margin:0 0 12px;line-height:1.5}
+.demo b{display:block;font-weight:500;font-size:12px;color:var(--ink)}
+.demo .en{display:block;direction:ltr;text-align:right;font-size:11px;color:var(--muted);margin-top:2px}
+.demo.inline{margin:10px 0 0;padding:8px 11px}
+.demo.inline b{font-size:11.5px}
+@media(max-width:900px){
+  .demo{padding:8px 10px;margin-bottom:10px}
+  .demo b{font-size:11.5px}
+  .demo .en{font-size:10.5px}
+}
