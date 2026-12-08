@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عيادة الأمل — الطبيب</title>
+<meta name="description" content="نظام إدارة عيادة جراحة العظام: المرضى، الحالات المصنفة بالألوان، المتابعات والزيارات. Arabic and English.">
+<meta name="theme-color" content="#12203A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="doctors">
+<header id="navHost"></header>
+<main class="page">
+  <div class="demo" role="note">
+    <b>نسخة تجريبية للعرض — من فضلك ما تدخلش بيانات مرضى حقيقية ولا مواعيد حقيقية.</b>
+    <span class="en">Portfolio demo — do not enter real patient data or real bookings.</span>
+  </div>
+
+  <div class="panel">
+    <h1 data-i18n="nav_doctor">الطبيب</h1>
+    <div class="doctorcard">
+      <span class="dav" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
+      <div>
+        <b data-i18n="doc_name">د. محمد محمد السيد</b>
+        <span data-i18n="app_specialty">جراحة العظام والمفاصل</span>
+        <span class="clinicline" data-i18n="app_name">عيادة الأمل</span>
+      </div>
+    </div>
+    <p class="hint" data-i18n="doctor_note">الطبيب والتخصص كما هما في بيانات العيادة.</p>
+  </div>
+</main>
+<footer id="footHost"></footer>
+<nav id="tabsHost"></nav>
+
+<div class="drawer" id="drawer"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!window.__swReloaded) { window.__swReloaded = true; location.reload(); }
+    });
+  }
+</script>
+<script src="dict.js"></script>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="nav.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
