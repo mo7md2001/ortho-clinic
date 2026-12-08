@@ -219,7 +219,8 @@
               : `<button class="btn ghost danger" id="clearBtn">${t('clear_btn')}</button>`}
       <button class="btn ghost" id="exportBtn">${t('export_btn')}</button>
       <button class="btn ghost" id="importBtn">${t('import_btn')}</button>
-      <span class="hint" style="margin:0;align-self:center">${t('saved_note')}</span>`;
+      <span class="hint" style="margin:0;align-self:center">${t('saved_note')}</span>
+      <div class="demo inline" style="flex:1 0 100%;margin-top:10px" role="note"><b>${t('demo_export_note')}</b></div>`;
     const add = $('#addBtn'); if (add) add.addEventListener('click', () => openPatientForm(0));
     const exp = $('#exportBtn'); if (exp) exp.addEventListener('click', exportFile);
     const imp = $('#importBtn'); if (imp) imp.addEventListener('click', () => $('#importFile').click());
@@ -412,6 +413,7 @@
       <button class="close" id="sheetClose">${t('close')}</button>
       <h2>${p ? t('edit_patient_title') : t('new_patient_title')}</h2>
       <div class="meta">${p ? t('form_edit_meta') : t('form_new_meta')}</div>
+      <div class="demo inline" role="note"><b>${t('demo_form_note')}</b></div>
       <form id="pf" class="form" novalidate>
         ${p ? `<input type="hidden" name="caseId" value="${c ? c.id : ''}">` : ''}
         <label class="field"><span>${t('f_name')}</span><input name="name" autocomplete="off" value="${p ? esc(pick(p.name)) : ''}" placeholder="${t('f_name_ph')}"></label>
@@ -621,7 +623,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-    toast(t('toast_exported'));
+    toast(t('toast_exported') + ' · ' + t('demo_export_note'));
   }
 
   function importPicked(/** @type {File} */ file) {
