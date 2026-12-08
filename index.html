@@ -14,151 +14,70 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="shell">
-  <aside class="side">
-    <div class="side-inner">
-      <div class="brand">
-        <span class="m"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
-        <span><b data-i18n="app_name">عيادة الأمل</b><span data-i18n="doc_name">د. محمد محمد السيد</span></span>
+<body data-page="home">
+<header id="navHost"></header>
+<main class="page">
+  <div class="demo" role="note">
+    <b>نسخة تجريبية للعرض — من فضلك ما تدخلش بيانات مرضى حقيقية ولا مواعيد حقيقية.</b>
+    <span class="en">Portfolio demo — do not enter real patient data or real bookings.</span>
+  </div>
+
+  <section class="hero-card">
+    <h1 data-i18n="app_name">عيادة الأمل</h1>
+    <p class="hsub"><span data-i18n="doc_name">د. محمد محمد السيد</span> · <span data-i18n="app_specialty">جراحة العظام والمفاصل</span></p>
+    <p class="lede" data-i18n="home_intro">نظام إدارة العيادة: المرضى والحالات، المتابعات والمواعيد، والإيرادات — كل حاجة محسوبة من اللي بتسجله.</p>
+  </section>
+  <div class="grid4">
+    <div class="stat"><b id="statToday">0</b><span data-i18n="stat_today">مواعيد النهاردة</span></div>
+    <div class="stat"><b id="statActive">0</b><span data-i18n="stat_active">حالات مفتوحة</span></div>
+    <div class="stat alert"><b id="statDue">0</b><span data-i18n="stat_due">متابعات متأخرة</span></div>
+    <div class="stat"><b id="statMoney">0</b><span id="statMoneyUnit">ج.م محصلة الشهر ده</span></div>
+  </div>
+
+  <h2 class="sec" data-i18n="home_actions">الشغل اليومي</h2>
+  <div class="quick" id="quick">
+    <button class="qa" type="button" data-act="new-patient"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="quick_patient">مريض جديد</span></button>
+    <button class="qa" type="button" data-act="new-appt"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span data-i18n="quick_appt">حجز موعد</span></button>
+    <button class="qa" type="button" data-act="new-visit"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="quick_visit">تسجيل زيارة</span></button>
+    <button class="qa" type="button" data-act="money"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-6 3 3 4-6"/></svg><span data-i18n="quick_money">الإيرادات</span></button>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="row">
+        <div class="grow">
+          <h2 data-i18n="today_title">مواعيد النهاردة</h2>
+          <p class="hint" data-i18n="today_hint">المواعيد المسجلة بتاريخ النهاردة، بالترتيب.</p>
+        </div>
+        <span class="chip flat" id="todayCount">0</span>
       </div>
-      <nav>
-        <a href="#today" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-i18n="nav_today">لوحة اليوم</span></a>
-        <a href="#patients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 11h4M19 9v4"/></svg><span data-i18n="nav_patients">المرضى والحالات</span></a>
-        <a href="#appointments"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span data-i18n="nav_appointments">المواعيد</span></a>
-        <a href="#money"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-6 3 3 4-6"/></svg><span data-i18n="nav_money">الإيرادات</span></a>
-      </nav>
-      <button class="langbtn" id="langBtn" type="button" data-i18n="lang_btn">English</button>
-      <div class="foot"><span data-i18n="foot_saved">بياناتك محفوظة على الجهاز</span><br><span data-i18n="foot_offline">وتعمل بدون إنترنت بعد أول فتح</span></div>
+      <div class="slist" id="todayList"></div>
     </div>
-  </aside>
-
-  <div class="main">
-    <div class="top">
-      <div>
-        <h1 data-i18n="app_name">عيادة الأمل</h1>
-        <div class="sub"><span data-i18n="doc_name">د. محمد محمد السيد</span> · <span data-i18n="app_specialty">جراحة العظام والمفاصل</span></div>
-      </div>
-      <div class="sp">
-        <button class="btn clay" id="topAddBtn" data-i18n="add_patient_btn">+ مريض جديد</button>
-        <button class="btn ghost" id="langBtnTop" type="button" data-i18n="lang_btn">English</button>
-      </div>
-    </div>
-
-    <div class="content" id="today">
-      <div class="demo" role="note">
-        <b>نسخة تجريبية للعرض — من فضلك ما تدخلش بيانات مرضى حقيقية ولا مواعيد حقيقية.</b>
-        <span class="en">Portfolio demo — do not enter real patient data or real bookings.</span>
-      </div>
-
-      <div class="quick" id="quick">
-        <button class="qa" type="button" data-act="new-patient"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="quick_patient">مريض جديد</span></button>
-        <button class="qa" type="button" data-act="new-appt"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span data-i18n="quick_appt">حجز موعد</span></button>
-        <button class="qa" type="button" data-act="new-visit"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="quick_visit">تسجيل زيارة</span></button>
-        <button class="qa" type="button" data-act="money"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-6 3 3 4-6"/></svg><span data-i18n="quick_money">الإيرادات</span></button>
-      </div>
-
-      <div class="grid4">
-        <div class="stat"><b id="statToday">0</b><span data-i18n="stat_today">مواعيد النهاردة</span></div>
-        <div class="stat"><b id="statActive">0</b><span data-i18n="stat_active">حالات مفتوحة</span></div>
-        <div class="stat alert"><b id="statDue">0</b><span data-i18n="stat_due">متابعات متأخرة</span></div>
-        <div class="stat"><b id="statMoney">0</b><span id="statMoneyUnit">ج.م محصلة الشهر ده</span></div>
-      </div>
-
-      <div class="grid2">
-        <div class="panel" id="appointments">
-          <div class="row">
-            <div class="grow">
-              <h2 data-i18n="today_title">مواعيد النهاردة</h2>
-              <p class="hint" data-i18n="today_hint">المواعيد المسجلة بتاريخ النهاردة، بالترتيب. تضيف موعد من ملف المريض.</p>
-            </div>
-            <span class="chip flat" id="todayCount">0</span>
-          </div>
-          <div class="slist" id="todayList"></div>
-        </div>
-        <div class="panel" id="overdue">
-          <div class="row">
-            <div class="grow">
-              <h2 data-i18n="overdue_title">متابعات متأخرة</h2>
-              <p class="hint" data-i18n="overdue_hint">حالات لسه مفتوحة وعدّت تاريخ المتابعة بتاعها.</p>
-            </div>
-            <span class="chip flat" id="dueCount">0</span>
-          </div>
-          <div class="slist" id="overdueList"></div>
-        </div>
-      </div>
-
-      <div class="panel" id="cases">
-        <div class="row">
-          <div class="grow">
-            <h2 data-i18n="cases_title">الحالات المفتوحة حسب النوع</h2>
-            <p class="hint" data-i18n="cases_hint">كل حالة لسه مفتوحة محسوبة على نوعها، من البيانات المسجلة فعلاً.</p>
-          </div>
-          <span class="chip flat" id="barsTotal">0</span>
-        </div>
-        <div class="bars" id="typeBars"></div>
-      </div>
-
-      <div class="panel" id="patients">
-        <div class="row">
-          <div class="grow">
-            <h2 data-i18n="patients_title">المرضى والحالات</h2>
-            <p class="hint" data-i18n="patients_hint">كل حالة بلون نوعها، وكل ما زادت الشدة زاد وضوح اللون. دوس على أي مريض تشوف ملفه وزياراته.</p>
-          </div>
-          <span class="chip flat" id="ptCount" style="pointer-events:none">0</span>
-        </div>
-
-        <div class="legend" id="legend"></div>
-        <div class="search">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input id="ptSearch" type="search" data-i18n-ph="search_ph" placeholder="ابحث بالاسم أو التليفون" autocomplete="off">
-        </div>
-        <div class="chips" id="typeChips"></div>
-        <div class="plist" id="plist"></div>
-        <div class="datatools" id="dataTools"></div>
-        <input type="file" id="importFile" accept="application/json,.json" hidden>
-      </div>
-
-      <div class="panel" id="money">
-        <div class="row">
-          <div class="grow">
-            <h2 data-i18n="money_title">الإيرادات</h2>
-            <p class="hint" data-i18n="money_hint">المحصّل بيتحسب من الزيارات المسجلة «مدفوعة» بس — مفيش رقم بيتكتب بإيدك.</p>
-          </div>
-        </div>
-        <div class="grid2 tight">
-          <div class="stat"><b id="mNow">0</b><span data-i18n="money_this_month">الشهر الحالي</span></div>
-          <div class="stat"><b id="mPrev">0</b><span data-i18n="money_last_month">الشهر اللي فات</span></div>
-        </div>
-        <p class="hint" id="mDelta" style="margin:12px 0 0"></p>
-        <div class="kv"><span data-i18n="money_total">إجمالي محصل من أول تسجيل</span><b id="mTotal">0</b></div>
-        <div class="kv"><span data-i18n="money_unpaid">زيارات لسه غير محصلة</span><b id="mUnpaid" style="color:var(--clay)">0</b></div>
-        <h3 class="sub2" data-i18n="money_recent">آخر الزيارات</h3>
-        <div class="slist" id="recentVisits"></div>
-      </div>
-
-      <div class="panel" id="activity">
-        <h2 data-i18n="activity_title">آخر الحركة</h2>
-        <p class="hint" data-i18n="activity_hint">أحدث الزيارات والمرضى اللي اتسجلوا في العيادة.</p>
-        <div class="slist" id="activityList"></div>
-      </div>
+    <div class="panel">
+      <h2 data-i18n="activity_title">آخر الحركة</h2>
+      <p class="hint" data-i18n="activity_hint">أحدث الزيارات والمرضى اللي اتسجلوا في العيادة.</p>
+      <div class="slist" id="activityList"></div>
     </div>
   </div>
-</div>
+
+  <h2 class="sec" data-i18n="home_pages">كل قسم في صفحته</h2>
+  <p class="hint" data-i18n="home_pages_hint">اختار من الكروت أو من القائمة فوق.</p>
+  <div class="cards">
+    <a class="pcard" href="patients.html"><b data-i18n="nav_patients">المرضى والحالات</b><span data-i18n="card_patients_desc">كل مريض وكل حالة بلون نوعها، مع البحث والفلتر.</span></a>
+    <a class="pcard" href="appointments.html"><b data-i18n="nav_appointments">المواعيد</b><span data-i18n="card_appts_desc">مواعيد النهاردة والمتابعات المتأخرة والمواعيد الجاية.</span></a>
+    <a class="pcard" href="services.html"><b data-i18n="nav_services">الخدمات</b><span data-i18n="card_services_desc">الحالات المفتوحة حسب النوع، وكل نوع في صفحته.</span></a>
+    <a class="pcard" href="earnings.html"><b data-i18n="nav_money">الإيرادات</b><span data-i18n="card_money_desc">المحصّل الشهر ده والشهر اللي فات، وآخر الزيارات.</span></a>
+    <a class="pcard" href="doctors.html"><b data-i18n="nav_doctor">الطبيب</b><span data-i18n="card_doctor_desc">بيانات الطبيب والتخصص.</span></a>
+    <a class="pcard" href="contact.html"><b data-i18n="nav_contact">تواصل</b><span data-i18n="card_contact_desc">بيانات التواصل — للعرض بس.</span></a>
+  </div>
+</main>
+<footer id="footHost"></footer>
+<nav id="tabsHost"></nav>
 
 <div class="drawer" id="drawer"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" hidden></div>
 
-<nav class="tabs">
-  <a href="#today" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-i18n="nav_today">اليوم</span></a>
-  <a href="#patients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 11h4M19 9v4"/></svg><span data-i18n="nav_patients">المرضى</span></a>
-  <a href="#appointments"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span data-i18n="nav_appointments">المواعيد</span></a>
-  <a href="#money"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-6 3 3 4-6"/></svg><span data-i18n="nav_money">الإيرادات</span></a>
-</nav>
-
 <script>
-  /* لو نسخة جديدة من الـ service worker مسكت الصفحة، نعمل ريفريش مرة واحدة
-     عشان الصفحة تشتغل بالملفات الجديدة بدل ما تفضل على غلاف قديم. */
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!window.__swReloaded) { window.__swReloaded = true; location.reload(); }
@@ -168,6 +87,7 @@
 <script src="dict.js"></script>
 <script src="data.js"></script>
 <script src="store.js"></script>
+<script src="nav.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
