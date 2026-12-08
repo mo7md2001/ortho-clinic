@@ -219,3 +219,68 @@ html[dir=ltr] .side .brand b,html[dir=ltr] .side .brand span,html[dir=ltr] .side
   .demo b{font-size:11.5px}
   .demo .en{font-size:10.5px}
 }
+
+/* ---------- صفحات متعددة: الهيدر والفوتر والمحتوى ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line)}
+.tb-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 20px}
+.tb-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);flex:none}
+.tb-mark{width:32px;height:32px;border-radius:9px;background:var(--clay);display:grid;place-items:center;flex:none}
+.tb-mark svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round}
+.tb-brand b{display:block;font-size:14.5px;font-weight:600;line-height:1.2}
+.tb-brand i{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.tb-nav{display:flex;gap:2px;margin-inline-start:auto;flex-wrap:wrap}
+.tb-nav a{padding:7px 11px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:13px;white-space:nowrap}
+.tb-nav a:hover{color:var(--ink);background:var(--bone)}
+.tb-nav a.on{color:var(--ink);background:var(--bone);font-weight:500}
+.tb-lang{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.tb-lang:hover{border-color:var(--ink)}
+.page{max-width:1180px;margin:0 auto;padding:18px 20px 40px}
+.hero-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;margin-bottom:16px}
+.hero-card h1{font-size:26px;margin:0 0 4px}
+.hero-card .hsub{margin:0 0 10px;color:var(--muted);font-size:13px}
+.hero-card .lede{margin:0;font-size:14px;line-height:1.7;max-width:62ch}
+.sec{font-size:15px;font-weight:600;margin:22px 0 4px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.pcard{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none;color:var(--ink)}
+.pcard:hover{border-color:var(--ink)}
+.pcard b{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+.pcard span{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
+.scard{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.scard:hover{border-color:var(--ink)}
+.scard b{font-size:14px;font-weight:600}
+.scard span{font-size:12.5px;color:var(--muted);margin-inline-start:auto;white-space:nowrap}
+.sdot{width:10px;height:10px;border-radius:50%;flex:none}
+.backline{margin:0 0 12px}
+.backline a{color:var(--clay);font-size:13px;text-decoration:none}
+.backline a:hover{text-decoration:underline}
+.doctorcard{display:flex;gap:14px;align-items:center;background:var(--bone);border:1px solid var(--line-2);border-radius:12px;padding:16px;margin:12px 0}
+.doctorcard .dav{width:52px;height:52px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.doctorcard .dav svg{width:26px;height:26px;stroke:var(--clay);fill:none;stroke-width:1.8}
+.doctorcard b{display:block;font-size:15px}
+.doctorcard span{display:block;font-size:12.5px;color:var(--muted)}
+.doctorcard .clinicline{color:var(--ink);margin-top:2px}
+.pagefoot{max-width:1180px;margin:0 auto;padding:18px 20px 90px;border-top:1px solid var(--line-2)}
+.foot-links{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.foot-links a{color:var(--muted);font-size:12.5px;text-decoration:none}
+.foot-links a:hover{color:var(--ink)}
+.foot-note{font-size:11.5px;color:var(--muted)}
+.record .panel{margin-bottom:12px}
+.tabs{display:none}
+@media(max-width:900px){
+  .tb-in{flex-wrap:wrap;padding:9px 14px;gap:8px}
+  .tb-nav{order:3;width:100%;margin:0;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .tb-nav a{padding:6px 10px;font-size:12.5px}
+  .tb-lang{margin-inline-start:auto;padding:6px 10px;font-size:12px}
+  .page{padding:12px 12px 96px}
+  .hero-card{padding:16px}
+  .hero-card h1{font-size:21px}
+  .hero-card .lede{font-size:13px}
+  .cards{grid-template-columns:1fr 1fr;gap:9px}
+  .pcard{padding:13px}
+  .pcard b{font-size:13px}
+  .pcard span{font-size:11.5px}
+  .pagefoot{padding:16px 12px 96px}
+  .tabs{display:flex;position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:9px 6px calc(9px + env(safe-area-inset-bottom));justify-content:space-around;z-index:30}
+  .tabs a{display:block;font-size:11.5px;color:var(--muted);text-decoration:none;padding:2px 8px}
+  .tabs a.on{color:var(--ink);font-weight:600}
+}
