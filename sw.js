@@ -1,5 +1,5 @@
 /* عيادة الجزار — service worker: تخزين الغلاف للعمل بدون إنترنت */
-const CACHE = 'jazzar-clinic-v2';
+const CACHE = 'jazzar-clinic-v3';
 const SHELL = ['./', './index.html', './style.css', './app.js', './data.js', './store.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
