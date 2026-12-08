@@ -1,9 +1,11 @@
+// @ts-check
 /* عيادة الجزار — التخزين
    localStorage هو مصدر البيانات الوحيد بعد أول تشغيل.
    العينة بتتحول مرة واحدة، ولو مسحتها مابترجعش لوحدها. */
 
 const Store = (function () {
   const KEY = 'jazzar-clinic.v2';
+  const LANG_KEY = 'jazzar-clinic.lang';
   let db = null;
   let memoryOnly = false;
 
@@ -143,13 +145,34 @@ const Store = (function () {
     return v;
   }
 
+  function updateVisit(id, patch) {
+    const v = db.visits.find(x => x.id === id);
+    if (!v) return null;
+    if (patch.date) v.date = patch.date;
+    if (patch.fee !== undefined) v.fee = Number(patch.fee) || 0;
+    if (patch.kind) v.kind = patch.kind;
+    if (patch.caseId !== undefined) v.caseId = patch.caseId ? Number(patch.caseId) : null;
+    if (patch.paid !== undefined) v.paid = !!patch.paid;
+    if (v.caseId && patch.next) {
+      const k = db.cases.find(c => c.id === v.caseId);
+      if (k) k.next = patch.next;
+    }
+    save();
+    return v;
+  }
+
+  function deleteVisit(id) {
+    db.visits = db.visits.filter(v => v.id !== id);
+    save();
+  }
+
   function addAppointment(patientId, input) {
     const a = {
       id: nextId('appt'), patientId,
       caseId: input.caseId ? Number(input.caseId) : null,
       date: input.date || todayISO(),
       time: input.time || '',
-      kind: String(input.kind || 'متابعة').trim(),
+      kind: String(input.kind || '').trim(),
       status: 'confirmed'
     };
     db.appointments.push(a);
@@ -162,13 +185,51 @@ const Store = (function () {
     save();
   }
 
+  /* تصدير كل البيانات كملف JSON، واستيراد ملف بنفس الشكل */
+  function exportData() {
+    return JSON.stringify({
+      app: 'jazzar-clinic',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      patients: db.patients,
+      cases: db.cases,
+      visits: db.visits,
+      appointments: db.appointments
+    }, null, 2);
+  }
+
+  function importData(obj) {
+    if (!obj || typeof obj !== 'object' || !Array.isArray(obj.patients)) throw new Error('not a clinic data file');
+    db = normalize({
+      patients: obj.patients,
+      cases: obj.cases,
+      visits: obj.visits,
+      appointments: obj.appointments,
+      seededAt: db ? db.seededAt : null,
+      clearedAt: new Date().toISOString()
+    });
+    save();
+    return db;
+  }
+
+  function getLang() {
+    try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; }
+  }
+  function setLang(l) {
+    try { localStorage.setItem(LANG_KEY, l === 'en' ? 'en' : 'ar'); } catch (e) { /* storage blocked */ }
+  }
+
   return {
     init,
     data: () => db,
     memoryOnly: () => memoryOnly,
     isEmpty: () => !db.patients.length,
-    addPatient, updatePatient, deletePatient, addVisit, addAppointment,
+    addPatient, updatePatient, deletePatient,
+    addVisit, updateVisit, deleteVisit,
+    addAppointment,
     clearAll,
-    restoreSeed: seed
+    restoreSeed: seed,
+    exportData, importData,
+    getLang, setLang
   };
 })();
