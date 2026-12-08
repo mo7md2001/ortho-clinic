@@ -61,6 +61,7 @@
   }
 
   function renderStats() {
+    if (!$('#statToday')) return;
     const today = todayISO();
     const appts = DB.appointments.filter((/** @type {any} */ a) => a.date === today).length;
     const open = openCases().length;
@@ -74,6 +75,7 @@
   }
 
   function renderToday() {
+    if (!$('#todayList')) return;
     const today = todayISO();
     const list = DB.appointments.filter((/** @type {any} */ a) => a.date === today)
       .sort((/** @type {any} */ a, /** @type {any} */ b) => String(a.time || '').localeCompare(String(b.time || '')));
@@ -89,6 +91,7 @@
   }
 
   function renderOverdue() {
+    if (!$('#overdueList')) return;
     const rows = openCases()
       .filter((/** @type {any} */ c) => c.next && dayDiff(c.next) < 0)
       .map((/** @type {any} */ c) => ({ c, d: dayDiff(c.next) || 0, p: patientById(c.patientId) }))
@@ -102,6 +105,7 @@
   }
 
   function renderBars() {
+    if (!$('#typeBars')) return;
     const open = openCases();
     const counts = Object.keys(CASE_TYPES).map(k => ({ k, n: open.filter((/** @type {any} */ c) => c.type === k).length }));
     const max = Math.max(1, ...counts.map(x => x.n));
@@ -114,6 +118,7 @@
   }
 
   function renderMoney() {
+    if (!$('#mNow')) return;
     const m = monthEarnings();
     $('#mNow').textContent = m.cur.toLocaleString('en-US');
     $('#mPrev').textContent = m.last.toLocaleString('en-US');
@@ -141,6 +146,7 @@
   }
 
   function renderActivity() {
+    if (!$('#activityList')) return;
     /** @type {any[]} */
     const items = [];
     DB.visits.forEach((/** @type {any} */ v) => {
@@ -175,12 +181,14 @@
   }
 
   function renderLegend() {
+    if (!$('#legend')) return;
     $('#legend').innerHTML = Object.keys(CASE_TYPES).map(k => `<span><i style="background:${typeOf(k).color}"></i>${esc(typeName(k))}</span>`).join('');
     $('#typeChips').innerHTML = `<button class="chip${state.type ? '' : ' on'}" data-type="">${t('chip_all')}</button>` +
       Object.keys(CASE_TYPES).map(k => `<button class="chip${state.type === k ? ' on' : ''}" data-type="${k}">${esc(typeName(k))}</button>`).join('');
   }
 
   function renderList() {
+    if (!$('#plist')) return;
     const q = state.q.trim().toLowerCase();
     const list = DB.patients.filter((/** @type {any} */ p) => {
       const all = casesOf(p.id);
@@ -212,6 +220,7 @@
   }
 
   function renderDataTools() {
+    if (!$('#dataTools')) return;
     const empty = !DB.patients.length;
     $('#dataTools').innerHTML = `
       <button class="btn clay" id="addBtn">${t('add_patient_btn')}</button>
@@ -249,6 +258,10 @@
     renderLegend();
     renderList();
     renderDataTools();
+    renderUpcoming();
+    renderServiceCards();
+    renderServicePage();
+    renderPatientPage();
   }
 
   /* ---------- language ---------- */
@@ -263,7 +276,10 @@
     $$('[data-i18n-ph]').forEach(el => { /** @type {HTMLInputElement} */ (el).placeholder = t(/** @type {any} */ (el.dataset.i18nPh)); });
     closeSheet();
     renderAll();
+    if (/** @type {any} */ (window).renderNav) /** @type {any} */ (window).renderNav();
   }
+
+  /** @type {any} */ (window).toggleLang = () => applyLang(getLang() === 'en' ? 'ar' : 'en');
 
   /* ---------- sheet ---------- */
 
@@ -310,9 +326,9 @@
 
   /* ---------- patient record ---------- */
 
-  function openPatient(/** @type {number} */ id) {
+  function recordHtml(/** @type {number} */ id) {
     const p = patientById(id);
-    if (!p) return;
+    if (!p) return '';
     currentPatientId = id;
     const cs = casesOf(id);
     const visits = DB.visits.filter((/** @type {any} */ v) => v.patientId === id).sort((/** @type {any} */ a, /** @type {any} */ b) => String(b.date).localeCompare(String(a.date)));
@@ -325,8 +341,7 @@
       pick(p.job),
       t('patient_since', { date: arDate(p.since) })
     ].filter(Boolean).join(' · ');
-    showSheet(`
-      <button class="close" id="sheetClose">${t('close')}</button>
+    return `
       <h2>${esc(pick(p.name))}</h2>
       <div class="meta">${esc(meta)}</div>
       <div class="toolbar">
@@ -374,18 +389,29 @@
           <span class="k">${esc((a.time || '') + ' · ' + pick(a.kind))}</span>
         </div>`).join('') : `<div class="empty">${t('empty_appts')}</div>`}
       </div>
-    `);
-    $('#editBtn').addEventListener('click', () => openPatientForm(id));
-    $('#visitBtn').addEventListener('click', () => openVisitForm(id, 0));
-    $('#apptBtn').addEventListener('click', () => openApptForm(id));
-    $('#delBtn').addEventListener('click', e => {
+    `;
+  }
+
+  function bindRecord(/** @type {number} */ id) {
+    const eb = $('#editBtn'); if (eb) eb.addEventListener('click', () => openPatientForm(id));
+    const vb = $('#visitBtn'); if (vb) vb.addEventListener('click', () => openVisitForm(id, 0));
+    const ab = $('#apptBtn'); if (ab) ab.addEventListener('click', () => openApptForm(id));
+    const db = $('#delBtn');
+    if (db) db.addEventListener('click', e => {
       const b0 = /** @type {HTMLButtonElement} */ (e.currentTarget);
       if (b0.dataset.armed !== '1') { b0.dataset.armed = '1'; b0.textContent = t('delete_armed'); return; }
       Store.deletePatient(id);
       closeSheet();
       renderAll();
       toast(t('toast_deleted'));
+      if (document.body.dataset.page === 'patient') location.href = 'patients.html';
     });
+  }
+
+  function openPatient(/** @type {number} */ id) {
+    if (!patientById(id)) return;
+    showSheet(`<button class="close" id="sheetClose">${t('close')}</button>` + recordHtml(id));
+    bindRecord(id);
   }
 
   /* زيارة: تعديل أو حذف — مستمع واحد على الشيت، مش واحد لكل فتح */
@@ -611,6 +637,72 @@
     });
   }
 
+  /* ---------- pages: upcoming, services, service detail, patient record ---------- */
+
+  function renderUpcoming() {
+    if (!$('#upcomingList')) return;
+    const today = todayISO();
+    const list = DB.appointments.filter((/** @type {any} */ a) => a.date > today)
+      .sort((/** @type {any} */ a, /** @type {any} */ b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+    const cnt = $('#upcomingCount'); if (cnt) cnt.textContent = t('count_appts', { n: list.length });
+    $('#upcomingList').innerHTML = list.length ? list.map((/** @type {any} */ a) => {
+      const p = patientById(a.patientId);
+      return `<div class="srow">
+        <span class="t">${arDate(a.date)}</span>
+        <span class="n"><b>${esc(p ? pick(p.name) : '—')}</b><span>${esc((a.time || '') + ' · ' + pick(a.kind))}</span></span>
+        ${p ? `<span class="rowacts"><button class="chip mini" data-open="${p.id}">${t('file_btn')}</button></span>` : ''}
+      </div>`;
+    }).join('') : `<div class="empty">${t('empty_appts')}</div>`;
+  }
+
+  function renderServiceCards() {
+    if (!$('#serviceCards')) return;
+    const open = openCases();
+    $('#serviceCards').innerHTML = Object.keys(CASE_TYPES).map(k => {
+      const c = typeOf(k);
+      const n = open.filter((/** @type {any} */ x) => x.type === k).length;
+      return `<a class="scard" href="service.html?type=${encodeURIComponent(k)}">
+        <span class="sdot" style="background:${c.color}"></span>
+        <b>${esc(typeName(k))}</b>
+        <span>${esc(t('count_cases', { n }))}</span>
+      </a>`;
+    }).join('');
+  }
+
+  function renderServicePage() {
+    const host = $('#serviceBody');
+    if (!host) return;
+    const key = new URLSearchParams(location.search).get('type') || '';
+    const c0 = typeOf(key);
+    const cases = DB.cases.filter((/** @type {any} */ c) => c.type === key);
+    const open = cases.filter((/** @type {any} */ c) => c.status !== 'closed');
+    const head = $('#serviceTitle'); if (head) head.textContent = typeName(key);
+    const meta = $('#serviceMeta'); if (meta) meta.textContent = t('count_cases', { n: open.length });
+    host.innerHTML = cases.length ? cases.map((/** @type {any} */ c) => {
+      const p = patientById(c.patientId);
+      return `<div class="caseblock" style="border-inline-start-color:${c0.color}">
+        <div class="casehead">
+          <span class="case-tag" style="background:${c0.color}">${esc(typeName(c.type))}</span>
+          <span class="case-tag sev${c.severity}">${esc(sevName(c.severity))}</span>
+          <span class="statustxt">${esc(statusName(c.status))}</span>
+        </div>
+        <div class="dx"><b>${esc(p ? pick(p.name) : '—')}</b> — ${esc(pick(c.dx) || t('no_dx'))}</div>
+        <div class="plan">${esc(t('plan_label', { plan: pick(c.plan) || '—' }))}</div>
+        ${c.next ? `<div class="nextline">${esc(t('next_followup', { date: arDate(c.next) }))}</div>` : ''}
+        ${p ? `<div class="rowacts" style="margin-top:8px"><a class="chip mini" href="patient.html?id=${p.id}">${t('file_btn')}</a></div>` : ''}
+      </div>`;
+    }).join('') : `<div class="empty">${t('service_none')}</div>`;
+  }
+
+  function renderPatientPage() {
+    const host = $('#recordHost');
+    if (!host) return;
+    const id = Number(new URLSearchParams(location.search).get('id') || 0);
+    if (!id || !patientById(id)) { host.innerHTML = `<div class="empty">${t('patient_missing')}</div>`; return; }
+    host.innerHTML = recordHtml(id);
+    bindRecord(id);
+  }
+
   /* ---------- export / import ---------- */
 
   function exportFile() {
@@ -664,8 +756,9 @@
   /* ---------- wiring ---------- */
 
   function wire() {
-    $('#ptSearch').addEventListener('input', e => { state.q = /** @type {HTMLInputElement} */ (e.target).value; renderList(); });
-    $('#typeChips').addEventListener('click', e => {
+    const on = (/** @type {string} */ sel, /** @type {string} */ ev, /** @type {any} */ fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+    on('#ptSearch', 'input', e => { state.q = /** @type {HTMLInputElement} */ (e.target).value; renderList(); });
+    on('#typeChips', 'click', e => {
       const b0 = /** @type {HTMLElement} */ (e.target);
       const chip = b0.closest('.chip');
       if (!chip) return;
@@ -684,7 +777,7 @@
       const openBtn = el.closest('[data-open]');
       if (openBtn) { openPatient(Number(/** @type {HTMLElement} */ (openBtn).dataset.open)); return; }
     });
-    $('#topAddBtn').addEventListener('click', () => openPatientForm(0));
+    on('#topAddBtn', 'click', () => openPatientForm(0));
     const quick = $('#quick');
     if (quick) quick.addEventListener('click', e => {
       const b = /** @type {HTMLElement} */ (e.target).closest('[data-act]');
@@ -695,13 +788,12 @@
       else if (act === 'new-visit') pickPatient('visit');
       else if (act === 'money') { const m = $('#money'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
-    $('#sheet').addEventListener('click', onSheetClick);
-    $('#drawer').addEventListener('click', e => { if (/** @type {HTMLElement} */ (e.target).id === 'drawer') closeSheet(); });
+    on('#sheet', 'click', onSheetClick);
+    on('#drawer', 'click', e => { if (/** @type {HTMLElement} */ (e.target).id === 'drawer') closeSheet(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
-    $('#langBtn').addEventListener('click', () => applyLang(getLang() === 'en' ? 'ar' : 'en'));
-    $('#langBtnTop').addEventListener('click', () => applyLang(getLang() === 'en' ? 'ar' : 'en'));
-    const fileInput = /** @type {HTMLInputElement} */ ($('#importFile'));
-    fileInput.addEventListener('change', () => {
+    on('#langBtn', 'click', () => applyLang(getLang() === 'en' ? 'ar' : 'en'));
+    const fileInput = /** @type {HTMLInputElement|null} */ ($('#importFile'));
+    if (fileInput) fileInput.addEventListener('change', () => {
       const f = fileInput.files && fileInput.files[0];
       if (f) importPicked(f);
       fileInput.value = '';
@@ -713,6 +805,9 @@
     setLang(Store.getLang());
     wire();
     applyLang(getLang());
+    const page = document.body.dataset.page || 'home';
+    if (page === 'patient') renderPatientPage();
+    if (page === 'service') renderServicePage();
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
