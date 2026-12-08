@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>عيادة الجزار — إدارة الحالات</title>
+<title>عيادة الأمل — إدارة الحالات</title>
 <meta name="description" content="نظام إدارة عيادة جراحة العظام: المرضى، الحالات المصنفة بالألوان، المتابعات والزيارات. Arabic and English.">
 <meta name="theme-color" content="#12203A">
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,7 +20,7 @@
     <div class="side-inner">
       <div class="brand">
         <span class="m"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
-        <span><b data-i18n="app_name">عيادة د. سامي الجزار</b><span data-i18n="app_specialty">جراحة العظام والمفاصل</span></span>
+        <span><b data-i18n="app_name">عيادة الأمل</b><span data-i18n="doc_name">د. محمد محمد السيد</span></span>
       </div>
       <nav>
         <a href="#today" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-i18n="nav_today">لوحة اليوم</span></a>
@@ -36,17 +36,23 @@
   <div class="main">
     <div class="top">
       <div>
-        <h1 data-i18n="h1_today">لوحة اليوم</h1>
-        <div class="sub" id="installHint" data-i18n="install_hint">ثبّت التطبيق على الموبايل أو الكمبيوتر للعمل بدون إنترنت</div>
+        <h1 data-i18n="app_name">عيادة الأمل</h1>
+        <div class="sub"><span data-i18n="doc_name">د. محمد محمد السيد</span> · <span data-i18n="app_specialty">جراحة العظام والمفاصل</span></div>
       </div>
       <div class="sp">
         <button class="btn clay" id="topAddBtn" data-i18n="add_patient_btn">+ مريض جديد</button>
-        <button class="btn ghost" id="installBtn" data-i18n="install_btn" hidden>تثبيت التطبيق</button>
         <button class="btn ghost" id="langBtnTop" type="button" data-i18n="lang_btn">English</button>
       </div>
     </div>
 
     <div class="content" id="today">
+      <div class="quick" id="quick">
+        <button class="qa" type="button" data-act="new-patient"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="quick_patient">مريض جديد</span></button>
+        <button class="qa" type="button" data-act="new-appt"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span data-i18n="quick_appt">حجز موعد</span></button>
+        <button class="qa" type="button" data-act="new-visit"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="quick_visit">تسجيل زيارة</span></button>
+        <button class="qa" type="button" data-act="money"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-6 3 3 4-6"/></svg><span data-i18n="quick_money">الإيرادات</span></button>
+      </div>
+
       <div class="grid4">
         <div class="stat"><b id="statToday">0</b><span data-i18n="stat_today">مواعيد النهاردة</span></div>
         <div class="stat"><b id="statActive">0</b><span data-i18n="stat_active">حالات مفتوحة</span></div>
@@ -145,6 +151,15 @@
   <a href="#money"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-6 3 3 4-6"/></svg><span data-i18n="nav_money">الإيرادات</span></a>
 </nav>
 
+<script>
+  /* لو نسخة جديدة من الـ service worker مسكت الصفحة، نعمل ريفريش مرة واحدة
+     عشان الصفحة تشتغل بالملفات الجديدة بدل ما تفضل على غلاف قديم. */
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!window.__swReloaded) { window.__swReloaded = true; location.reload(); }
+    });
+  }
+</script>
 <script src="dict.js"></script>
 <script src="data.js"></script>
 <script src="store.js"></script>
