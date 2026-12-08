@@ -1,0 +1,17 @@
+{
+  "name": "عيادة د. سامي الجزار — إدارة الحالات",
+  "short_name": "عيادة الجزار",
+  "description": "نظام إدارة عيادة جراحة العظام والمفاصل: المرضى، الحالات، المتابعات، المواعيد والإيرادات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F5F0",
+  "theme_color": "#12203A",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
