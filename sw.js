@@ -1,9 +1,20 @@
-/* عيادة الجزار — service worker: تخزين الغلاف للعمل بدون إنترنت */
-const CACHE = 'jazzar-clinic-v4';
+/* عيادة الأمل — service worker: تخزين الغلاف للعمل بدون إنترنت */
+const VERSION = 'v5';
+const CACHE = 'jazzar-clinic-' + VERSION;
 const SHELL = ['./', './index.html', './style.css', './app.js', './dict.js', './data.js', './store.js', './manifest.webmanifest', './icon.svg'];
 
+/* عند التثبيت بنجيب الغلاف بسؤال جديد لكل ملف (v=v5) عشان كاش الـ CDN
+   ما يدّيش نسخة قديمة، وكده التحديث بيوصل من أول فتحة. */
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.all(SHELL.map(async u => {
+      const res = await fetch(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + VERSION, { cache: 'reload' });
+      if (!res || !res.ok) throw new Error('precache failed: ' + u);
+      await c.put(u, res);
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
@@ -17,30 +28,15 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin !== location.origin) return; // الخطوط وغيرها تروح للشبكة
 
-  // navigation: network first so an installed copy picks up a new version,
-  // cache only when there is no network
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
-        return res;
-      }).catch(() => caches.match('./index.html').then(hit => hit || caches.match('./')))
-    );
-    return;
-  }
-
-  if (url.origin !== location.origin) return; // fonts etc. go to the network
-
+  // الشبكة الأول دايماً، والكاش بس لما النت يقطع.
+  // كده مفيش خلط بين غلاف قديم وملفات جديدة، وأي تحديث بيوصل من أول فتحة.
   e.respondWith(
-    caches.match(req).then(hit => {
-      if (hit) return hit;
-      return fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-        return res;
-      }).catch(() => caches.match('./index.html'));
-    })
+    fetch(req).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+      return res;
+    }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html') || caches.match('./')))
   );
 });
