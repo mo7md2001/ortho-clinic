@@ -1,7 +1,9 @@
 /* عيادة الأمل — service worker: تخزين الغلاف للعمل بدون إنترنت */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'jazzar-clinic-' + VERSION;
-const SHELL = ['./', './index.html', './style.css', './app.js', './dict.js', './data.js', './store.js', './manifest.webmanifest', './icon.svg'];
+const SHELL = ['./', './index.html', './patients.html', './patient.html', './appointments.html',
+  './services.html', './service.html', './earnings.html', './doctors.html', './contact.html',
+  './style.css', './app.js', './dict.js', './data.js', './store.js', './nav.js', './manifest.webmanifest', './icon.svg'];
 
 /* عند التثبيت بنجيب الغلاف بسؤال جديد لكل ملف (v=v5) عشان كاش الـ CDN
    ما يدّيش نسخة قديمة، وكده التحديث بيوصل من أول فتحة. */
