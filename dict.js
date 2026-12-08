@@ -7,6 +7,10 @@
 /**
  * @typedef {'app_name'|'app_specialty'|'doc_title'|'lang_btn'
  * |'nav_today'|'nav_patients'|'nav_appointments'|'nav_money'
+ * |'nav_home'|'nav_home_short'|'nav_patients_short'|'nav_appt_short'|'nav_money_short'|'nav_services'|'nav_doctor'|'nav_contact'
+ * |'home_intro'|'home_pages'|'home_pages_hint'|'home_actions'
+ * |'card_patients_desc'|'card_appts_desc'|'card_services_desc'|'card_money_desc'|'card_doctor_desc'|'card_contact_desc'
+ * |'upcoming_title'|'upcoming_hint'|'service_patients'|'service_none'|'patient_missing'|'doctor_note'|'contact_title'|'contact_body'|'back_patients'
  * |'foot_saved'|'foot_offline'|'h1_today'
  * |'install_hint'|'install_btn'|'install_ready'|'install_done'|'install_menu'|'install_started'|'install_cancelled'|'install_blocked'
  * |'stat_today'|'stat_active'|'stat_due'|'stat_money'
@@ -51,6 +55,33 @@ const STR = {
   lang_btn: ['English', 'عربي'],
 
   nav_today: ['لوحة اليوم', 'Today'],
+  nav_home: ['الرئيسية', 'Home'],
+  nav_home_short: ['الرئيسية', 'Home'],
+  nav_patients_short: ['المرضى', 'Patients'],
+  nav_appt_short: ['المواعيد', 'Appts'],
+  nav_money_short: ['الإيرادات', 'Money'],
+  nav_services: ['الخدمات', 'Services'],
+  nav_doctor: ['الطبيب', 'Doctor'],
+  nav_contact: ['تواصل', 'Contact'],
+  home_intro: ['نظام إدارة العيادة: المرضى والحالات، المتابعات والمواعيد، والإيرادات — كل حاجة محسوبة من اللي بتسجله.', 'Clinic management: patients and cases, follow-ups and appointments, and earnings — all computed from what you record.'],
+  home_pages: ['كل قسم في صفحته', 'Every section on its own page'],
+  home_pages_hint: ['اختار من الكروت أو من القائمة فوق.', 'Pick a card, or use the menu above.'],
+  home_actions: ['الشغل اليومي', 'Daily work'],
+  card_patients_desc: ['كل مريض وكل حالة بلون نوعها، مع البحث والفلتر.', 'Every patient and case, colour-coded by type, with search and filters.'],
+  card_appts_desc: ['مواعيد النهاردة والمتابعات المتأخرة والمواعيد الجاية.', 'Today\u2019s appointments, overdue follow-ups and what is coming.'],
+  card_services_desc: ['الحالات المفتوحة حسب النوع، وكل نوع في صفحته.', 'Open cases by type, each type on its own page.'],
+  card_money_desc: ['المحصّل الشهر ده والشهر اللي فات، وآخر الزيارات.', 'This month and last month, and the latest visits.'],
+  card_doctor_desc: ['بيانات الطبيب والتخصص.', 'The doctor and the specialty.'],
+  card_contact_desc: ['بيانات التواصل — للعرض بس.', 'Contact details — for display only.'],
+  upcoming_title: ['مواعيد جاية', 'Upcoming appointments'],
+  upcoming_hint: ['كل المواعيد المسجلة بعد النهاردة.', 'Every appointment recorded after today.'],
+  service_patients: ['الحالات المسجلة من النوع ده', 'Recorded cases of this type'],
+  service_none: ['مفيش حالات مسجلة من النوع ده.', 'No cases of this type recorded.'],
+  patient_missing: ['مفيش مريض بالرقم ده. ارجع لقائمة المرضى.', 'No patient with that id. Go back to the patients list.'],
+  doctor_note: ['الطبيب والتخصص كما هما في بيانات العيادة.', 'The doctor and specialty as recorded in the clinic data.'],
+  contact_title: ['تواصل', 'Contact'],
+  contact_body: ['دي نسخة تجريبية للعرض — مفيش أرقام تواصل حقيقية هنا. الأرقام اللي في بيانات العينة وهمية.', 'This is a demo build — there are no real contact numbers here. The numbers in the sample data are placeholders.'],
+  back_patients: ['رجوع للمرضى', 'Back to patients'],
   nav_patients: ['المرضى والحالات', 'Patients & cases'],
   nav_appointments: ['المواعيد', 'Appointments'],
   nav_money: ['الإيرادات', 'Earnings'],
