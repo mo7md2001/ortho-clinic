@@ -1,6 +1,6 @@
 /* عيادة الجزار — service worker: تخزين الغلاف للعمل بدون إنترنت */
-const CACHE = 'jazzar-clinic-v3';
-const SHELL = ['./', './index.html', './style.css', './app.js', './data.js', './store.js', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'jazzar-clinic-v4';
+const SHELL = ['./', './index.html', './style.css', './app.js', './dict.js', './data.js', './store.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
