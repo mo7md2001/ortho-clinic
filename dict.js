@@ -29,7 +29,7 @@
  * |'visit_edit'|'visit_delete'|'visit_delete_armed'
  * |'doc_name'|'quick_patient'|'quick_appt'|'quick_visit'|'quick_money'
  * |'chase_btn'|'chase_title'|'chase_call'|'chase_wa'|'chase_hint'
- * |'pick_appt'|'pick_visit'|'f_patient'|'continue_btn'|'visit_btn'
+ * |'pick_appt'|'pick_visit'|'f_patient'|'continue_btn'|'visit_btn'|'demo_form_note'|'demo_export_note'
  * |'new_patient_title'|'edit_patient_title'|'form_new_meta'|'form_edit_meta'
  * |'f_name'|'f_name_ph'|'f_phone'|'f_age'|'f_sex'|'f_male'|'f_female'|'f_job'|'f_optional'|'f_notes'|'f_notes_ph'
  * |'sec_case'|'f_type'|'f_severity'|'f_dx'|'f_dx_ph'|'f_plan'|'f_plan_ph'|'f_next'
@@ -117,6 +117,8 @@ const STR = {
   pick_visit: ['تسجل زيارة لمين؟', 'Record a visit for'],
   f_patient: ['المريض', 'Patient'],
   continue_btn: ['كمّل', 'Continue'],
+  demo_form_note: ['نسخة تجريبية — استخدم بيانات وهمية بس.', 'Demo — use placeholder data only.'],
+  demo_export_note: ['نسخة تجريبية — الملف ده للعرض بس، مش لبيانات مرضى حقيقيين.', 'Demo export — for display only, not for real patient data.'],
   visit_btn: ['زيارة', 'Visit'],
 
   empty_today: ['مفيش مواعيد مسجلة النهاردة. تضيف موعد من ملف المريض.', 'No appointments recorded for today. Add one from a patient file.'],
