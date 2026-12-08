@@ -27,6 +27,9 @@
  * |'phone'|'notes'|'collected_from'|'cases_heading'|'visits_heading'|'upcoming_heading'
  * |'next_followup'|'plan_label'|'no_dx'|'patient_since'
  * |'visit_edit'|'visit_delete'|'visit_delete_armed'
+ * |'doc_name'|'quick_patient'|'quick_appt'|'quick_visit'|'quick_money'
+ * |'chase_btn'|'chase_title'|'chase_call'|'chase_wa'|'chase_hint'
+ * |'pick_appt'|'pick_visit'|'f_patient'|'continue_btn'|'visit_btn'
  * |'new_patient_title'|'edit_patient_title'|'form_new_meta'|'form_edit_meta'
  * |'f_name'|'f_name_ph'|'f_phone'|'f_age'|'f_sex'|'f_male'|'f_female'|'f_job'|'f_optional'|'f_notes'|'f_notes_ph'
  * |'sec_case'|'f_type'|'f_severity'|'f_dx'|'f_dx_ph'|'f_plan'|'f_plan_ph'|'f_next'
@@ -41,9 +44,10 @@
 
 /** @type {Record<StrKey, [string, string]>} */
 const STR = {
-  app_name: ['عيادة د. سامي الجزار', 'Dr. Samy El-Gazzar Clinic'],
+  app_name: ['عيادة الأمل', 'Al Amal Clinic'],
+  doc_name: ['د. محمد محمد السيد', 'Dr. Mohamed Mohamed Elsayed'],
   app_specialty: ['جراحة العظام والمفاصل', 'Orthopaedics & joints'],
-  doc_title: ['عيادة الجزار — إدارة الحالات', 'El-Gazzar Clinic — Case management'],
+  doc_title: ['عيادة الأمل — إدارة الحالات', 'Al Amal Clinic — Case management'],
   lang_btn: ['English', 'عربي'],
 
   nav_today: ['لوحة اليوم', 'Today'],
@@ -99,6 +103,21 @@ const STR = {
   search_ph: ['ابحث بالاسم أو التليفون', 'Search by name or phone'],
   chip_all: ['كل الحالات', 'All cases'],
   file_btn: ['الملف', 'File'],
+
+  quick_patient: ['مريض جديد', 'New patient'],
+  quick_appt: ['حجز موعد', 'Book appointment'],
+  quick_visit: ['تسجيل زيارة', 'Record a visit'],
+  quick_money: ['الإيرادات', 'Earnings'],
+  chase_btn: ['تواصل', 'Contact'],
+  chase_title: ['متابعة المريض', 'Follow up'],
+  chase_call: ['اتصال', 'Call'],
+  chase_wa: ['واتساب', 'WhatsApp'],
+  chase_hint: ['بعد المكالمة سجّل الزيارة أو غيّر تاريخ المتابعة من ملف المريض.', 'After the call, record the visit or change the follow-up date in the patient file.'],
+  pick_appt: ['تحجز موعد لمين؟', 'Book an appointment for'],
+  pick_visit: ['تسجل زيارة لمين؟', 'Record a visit for'],
+  f_patient: ['المريض', 'Patient'],
+  continue_btn: ['كمّل', 'Continue'],
+  visit_btn: ['زيارة', 'Visit'],
 
   empty_today: ['مفيش مواعيد مسجلة النهاردة. تضيف موعد من ملف المريض.', 'No appointments recorded for today. Add one from a patient file.'],
   empty_overdue: ['مفيش متابعات متأخرة دلوقتي.', 'No overdue follow-ups right now.'],
