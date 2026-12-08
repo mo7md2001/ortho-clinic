@@ -110,3 +110,57 @@ img{display:block;max-width:100%}
   .tabs a.on{color:var(--ink)}
 }
 .hide{display:none!important}
+
+/* ---------- dashboard, lists, forms (نفس الهوية: حبر/عاجي/طوبي) ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2.tight{gap:8px}
+.panel .row .chip{flex:none;align-self:flex-start}
+.chip.flat{pointer-events:none;background:var(--bone);border-color:var(--line-2);color:var(--muted);font-variant-numeric:tabular-nums}
+.chip.mini{padding:5px 10px;font-size:11.5px}
+.slist{display:flex;flex-direction:column}
+.srow{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line-2);font-size:13.5px}
+.srow:last-child{border-bottom:0}
+.srow .t{width:66px;flex:none;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.srow .n{flex:1;min-width:0}
+.srow .n b{display:block;font-weight:500;font-size:13.5px}
+.srow .n span{display:block;font-size:11.5px;color:var(--muted)}
+.srow .amt{font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+.srow .amt.unpaid{color:var(--clay)}
+.empty{padding:14px 0;font-size:13px;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:11px;margin-top:4px}
+.bar{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.bar .bl{width:104px;flex:none;color:var(--muted)}
+.bar .bt{flex:1;height:9px;background:var(--line-2);border-radius:999px;overflow:hidden}
+.bar .bt i{display:block;height:100%;border-radius:999px}
+.bar b{width:26px;text-align:end;font-variant-numeric:tabular-nums}
+.panel h3.sub2{font-size:13px;color:var(--muted);font-weight:500;margin:16px 0 2px}
+.datatools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-2)}
+.datatools .btn{padding:9px 14px;font-size:12.5px}
+.btn.ghost.danger{color:var(--clay);border-color:var(--clay)}
+.btn.ghost.danger:hover{background:#FBEDE8}
+
+/* forms inside the sheet */
+.sheet .toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}
+.sheet .toolbar .btn{padding:8px 13px;font-size:12.5px}
+.form{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field>span{font-size:12px;color:var(--muted)}
+.field input,.field select,.field textarea{font-family:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:0;border-color:var(--ink)}
+.field.check{flex-direction:row;align-items:center;gap:9px;font-size:13.5px}
+.field.check input{width:18px;height:18px;accent-color:var(--ink)}
+.sec{font-size:12px;font-weight:600;margin-top:4px;padding-top:10px;border-top:1px solid var(--line-2)}
+.actions{display:flex;gap:8px;margin-top:8px}
+.err{background:#FBEDE8;border:1px solid var(--clay);color:#8C3A2B;border-radius:8px;padding:9px 12px;font-size:12.5px;margin:0}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin-inline:auto;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:8px;z-index:60;box-shadow:0 8px 24px rgba(18,32,58,.22)}
+
+@media(max-width:900px){
+  .grid2{grid-template-columns:1fr}
+  .top{flex-wrap:wrap}
+  .top .sp{width:100%;margin-inline-start:0;margin-top:4px}
+  .top .sp .btn{flex:1;white-space:nowrap;padding:9px 10px;font-size:12.5px}
+  .top h1{font-size:18px}
+  .bar .bl{width:82px}
+  .toast{bottom:80px}
+  .sheet{padding:18px 16px}
+}
