@@ -1,6 +1,6 @@
 /* عيادة الجزار — service worker: تخزين الغلاف للعمل بدون إنترنت */
-const CACHE = 'jazzar-clinic-v1';
-const SHELL = ['./', './index.html', './style.css', './app.js', './data.js', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'jazzar-clinic-v2';
+const SHELL = ['./', './index.html', './style.css', './app.js', './data.js', './store.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -18,10 +18,15 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // navigation: serve the shell from cache first so the app opens offline
+  // navigation: network first so an installed copy picks up a new version,
+  // cache only when there is no network
   if (req.mode === 'navigate') {
     e.respondWith(
-      caches.match('./index.html').then(hit => hit || fetch(req).catch(() => caches.match('./')))
+      fetch(req).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match('./index.html').then(hit => hit || caches.match('./')))
     );
     return;
   }
