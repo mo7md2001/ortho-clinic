@@ -1,5 +1,6 @@
+// @ts-check
 /* عيادة الجزار — واجهة التطبيق
-   كل حاجة معروضة هنا محسوبة من التخزين، وأي إضافة أو تعديل بيكتب في التخزين على طول. */
+   كل النصوص من dict.js، وكل الأرقام من التخزين. أي إضافة أو تعديل بيكتب في التخزين على طول. */
 (function () {
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -12,26 +13,38 @@
     const d = new Date(Number(a[0]), Number(a[1]) - 1, Number(a[2]));
     return isNaN(d.getTime()) ? null : d;
   };
+  /** @returns {number|null} */
   const dayDiff = s => {
-    const d = parseISO(s), t = parseISO(todayISO());
-    return d && t ? Math.round((d - t) / 86400000) : null;
+    const d = parseISO(s), t0 = parseISO(todayISO());
+    if (!d || !t0) return null;
+    return Math.round((d.getTime() - t0.getTime()) / 86400000);
   };
-  const money = n => Number(n || 0).toLocaleString('en-US') + ' ج.م';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = n => Number(n || 0).toLocaleString('en-US') + ' ' + t('currency');
   const initials = n => String(n || '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('');
-  const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-  const arDate = s => { const d = parseISO(s); return d ? d.getDate() + ' ' + MONTHS[d.getMonth()] : '—'; };
-  const typeOf = k => CASE_TYPES[k] || { name: k || 'غير محدد', color: '#6E7480' };
+  /** @param {number} i */
+  const monthName = i => t(/** @type {StrKey} */ ('month_' + (i + 1)));
+  const arDate = s => { const d = parseISO(s); return d ? d.getDate() + ' ' + monthName(d.getMonth()) : '—'; };
+  const hay = v => typeof v === 'object' && v ? [v.ar || '', v.en || ''].join(' ') : String(v || '');
 
+  const typeOf = k => CASE_TYPES[k] || { key: 'type_knee', color: '#6E7480' };
+  const typeName = k => t(typeOf(k).key);
+  const sevName = n => t(SEVERITY_KEYS[n] || 'sev_1');
+  const kindName = k => t(VISIT_KIND_KEYS[k] || 'kind_followup');
+  const statusName = s => t(STATUS_KEYS[s] || 'status_active');
+
+  /** @type {any} */
   let DB = null;
   const state = { q: '', type: '' };
+  /** @type {number} */
+  let currentPatientId = 0;
 
-  const patientById = id => DB.patients.find(p => p.id === id) || null;
-  const casesOf = id => DB.cases.filter(c => c.patientId === id);
-  const openCasesOf = id => casesOf(id).filter(c => c.status !== 'closed');
-  const openCases = () => DB.cases.filter(c => c.status !== 'closed');
+  const patientById = id => DB.patients.find((/** @type {any} */ p) => p.id === id) || null;
+  const casesOf = id => DB.cases.filter((/** @type {any} */ c) => c.patientId === id);
+  const openCasesOf = id => casesOf(id).filter((/** @type {any} */ c) => c.status !== 'closed');
+  const openCases = () => DB.cases.filter((/** @type {any} */ c) => c.status !== 'closed');
 
-  /* ---------- render: numbers ---------- */
+  /* ---------- numbers ---------- */
 
   function monthEarnings() {
     const now = new Date();
@@ -39,7 +52,7 @@
     const prev = new Date(y, mo - 1, 1);
     const inMonth = (s, yy, mm) => { const d = parseISO(s); return !!d && d.getFullYear() === yy && d.getMonth() === mm; };
     let cur = 0, curN = 0, last = 0, lastN = 0;
-    DB.visits.forEach(v => {
+    DB.visits.forEach((/** @type {any} */ v) => {
       if (!v.paid) return;
       if (inMonth(v.date, y, mo)) { cur += Number(v.fee) || 0; curN++; }
       else if (inMonth(v.date, prev.getFullYear(), prev.getMonth())) { last += Number(v.fee) || 0; lastN++; }
@@ -49,53 +62,53 @@
 
   function renderStats() {
     const today = todayISO();
-    const appts = DB.appointments.filter(a => a.date === today).length;
+    const appts = DB.appointments.filter((/** @type {any} */ a) => a.date === today).length;
     const open = openCases().length;
-    const overdue = openCases().filter(c => c.next && dayDiff(c.next) < 0).length;
+    const overdue = openCases().filter((/** @type {any} */ c) => c.next && dayDiff(c.next) < 0).length;
     const m = monthEarnings();
-    $('#statToday').textContent = appts;
-    $('#statActive').textContent = open;
-    $('#statDue').textContent = overdue;
+    $('#statToday').textContent = String(appts);
+    $('#statActive').textContent = String(open);
+    $('#statDue').textContent = String(overdue);
     $('#statMoney').textContent = m.cur.toLocaleString('en-US');
-    $('#statMoneyUnit').textContent = 'ج.م محصلة في ' + MONTHS[new Date().getMonth()] + ' من ' + m.curN + ' زيارة';
+    $('#statMoneyUnit').textContent = t('stat_money', { month: monthName(new Date().getMonth()), n: m.curN });
   }
 
   function renderToday() {
     const today = todayISO();
-    const list = DB.appointments.filter(a => a.date === today)
-      .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
-    $('#todayCount').textContent = list.length + ' موعد';
-    $('#todayList').innerHTML = list.length ? list.map(a => {
+    const list = DB.appointments.filter((/** @type {any} */ a) => a.date === today)
+      .sort((/** @type {any} */ a, /** @type {any} */ b) => String(a.time || '').localeCompare(String(b.time || '')));
+    $('#todayCount').textContent = t('count_appts', { n: list.length });
+    $('#todayList').innerHTML = list.length ? list.map((/** @type {any} */ a) => {
       const p = patientById(a.patientId);
       return `<div class="srow">
         <span class="t">${esc(a.time || '—')}</span>
-        <span class="n"><b>${esc(p ? p.name : 'مريض محذوف')}</b><span>${esc(a.kind || 'متابعة')}</span></span>
-        ${p ? `<button class="chip mini" data-open="${p.id}">الملف</button>` : ''}
+        <span class="n"><b>${esc(p ? pick(p.name) : '—')}</b><span>${esc(pick(a.kind))}</span></span>
+        ${p ? `<button class="chip mini" data-open="${p.id}">${t('file_btn')}</button>` : ''}
       </div>`;
-    }).join('') : '<div class="empty">مفيش مواعيد مسجلة النهاردة. تضيف موعد من ملف المريض.</div>';
+    }).join('') : `<div class="empty">${t('empty_today')}</div>`;
   }
 
   function renderOverdue() {
     const rows = openCases()
-      .filter(c => c.next && dayDiff(c.next) < 0)
-      .map(c => ({ c, d: dayDiff(c.next), p: patientById(c.patientId) }))
-      .filter(x => x.p)
-      .sort((a, b) => a.d - b.d);
-    $('#dueCount').textContent = rows.length + ' حالة';
-    $('#overdueList').innerHTML = rows.length ? rows.map(({ c, d, p }) => `<div class="srow">
-        <span class="n"><b>${esc(p.name)}</b><span>${esc(typeOf(c.type).name)} · متأخر ${Math.abs(d)} يوم (${arDate(c.next)})</span></span>
-        <button class="chip mini" data-open="${p.id}">الملف</button>
-      </div>`).join('') : '<div class="empty">مفيش متابعات متأخرة دلوقتي.</div>';
+      .filter((/** @type {any} */ c) => c.next && dayDiff(c.next) < 0)
+      .map((/** @type {any} */ c) => ({ c, d: dayDiff(c.next) || 0, p: patientById(c.patientId) }))
+      .filter((/** @type {any} */ x) => x.p)
+      .sort((/** @type {any} */ a, /** @type {any} */ b) => a.d - b.d);
+    $('#dueCount').textContent = t('count_cases', { n: rows.length });
+    $('#overdueList').innerHTML = rows.length ? rows.map((/** @type {any} */ { c, d, p }) => `<div class="srow">
+        <span class="n"><b>${esc(pick(p.name))}</b><span>${esc(typeName(c.type))} · ${esc(t('due_late', { n: Math.abs(d) }))} (${arDate(c.next)})</span></span>
+        <button class="chip mini" data-open="${p.id}">${t('file_btn')}</button>
+      </div>`).join('') : `<div class="empty">${t('empty_overdue')}</div>`;
   }
 
   function renderBars() {
     const open = openCases();
-    const counts = Object.keys(CASE_TYPES).map(k => ({ k, n: open.filter(c => c.type === k).length }));
+    const counts = Object.keys(CASE_TYPES).map(k => ({ k, n: open.filter((/** @type {any} */ c) => c.type === k).length }));
     const max = Math.max(1, ...counts.map(x => x.n));
-    $('#barsTotal').textContent = open.length + ' حالة مفتوحة';
+    $('#barsTotal').textContent = t('count_open_cases', { n: open.length });
     $('#typeBars').innerHTML = counts.map(({ k, n }) => `<div class="bar">
-        <span class="bl">${esc(CASE_TYPES[k].name)}</span>
-        <span class="bt"><i style="width:${Math.round(n / max * 100)}%;background:${CASE_TYPES[k].color}"></i></span>
+        <span class="bl">${esc(typeName(k))}</span>
+        <span class="bt"><i style="width:${Math.round(n / max * 100)}%;background:${typeOf(k).color}"></i></span>
         <b>${n}</b>
       </div>`).join('');
   }
@@ -106,48 +119,45 @@
     $('#mPrev').textContent = m.last.toLocaleString('en-US');
     const diff = m.cur - m.last;
     let txt;
-    if (!m.cur && !m.last) txt = 'مفيش زيارات محصلة مسجلة في الشهرين.';
-    else if (!m.last) txt = 'أول شهر فيه تحصيل مسجل.';
-    else if (!diff) txt = 'نفس إيراد الشهر اللي فات.';
-    else {
-      const pct = Math.round(Math.abs(diff) / m.last * 100);
-      txt = diff > 0
-        ? `أعلى من الشهر اللي فات بنسبة ${pct}% (زيادة ${money(diff)}).`
-        : `أقل من الشهر اللي فات بنسبة ${pct}% (نقص ${money(-diff)}).`;
-    }
+    if (!m.cur && !m.last) txt = t('delta_none');
+    else if (!m.last) txt = t('delta_first');
+    else if (!diff) txt = t('delta_same');
+    else if (diff > 0) txt = t('delta_up', { pct: Math.round(diff / m.last * 100), amount: money(diff) });
+    else txt = t('delta_down', { pct: Math.round(-diff / m.last * 100), amount: money(-diff) });
     $('#mDelta').textContent = txt;
-    const paid = DB.visits.filter(v => v.paid).reduce((a, v) => a + (Number(v.fee) || 0), 0);
-    const unpaid = DB.visits.filter(v => !v.paid).reduce((a, v) => a + (Number(v.fee) || 0), 0);
+    const paid = DB.visits.filter((/** @type {any} */ v) => v.paid).reduce((a, v) => a + (Number(v.fee) || 0), 0);
+    const unpaid = DB.visits.filter((/** @type {any} */ v) => !v.paid).reduce((a, v) => a + (Number(v.fee) || 0), 0);
     $('#mTotal').textContent = money(paid);
     $('#mUnpaid').textContent = money(unpaid);
-    const recent = DB.visits.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 5);
-    $('#recentVisits').innerHTML = recent.length ? recent.map(v => {
+    const recent = DB.visits.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => String(b.date).localeCompare(String(a.date))).slice(0, 5);
+    $('#recentVisits').innerHTML = recent.length ? recent.map((/** @type {any} */ v) => {
       const p = patientById(v.patientId);
       return `<div class="srow">
         <span class="t">${arDate(v.date)}</span>
-        <span class="n"><b>${esc(p ? p.name : 'مريض محذوف')}</b><span>${esc(VISIT_KIND[v.kind] || 'زيارة')}</span></span>
-        <span class="amt${v.paid ? '' : ' unpaid'}">${Number(v.fee || 0).toLocaleString('en-US')} ج.م${v.paid ? '' : ' · غير محصلة'}</span>
+        <span class="n"><b>${esc(p ? pick(p.name) : '—')}</b><span>${esc(kindName(v.kind))}</span></span>
+        <span class="amt${v.paid ? '' : ' unpaid'}">${money(v.fee)}${v.paid ? '' : ' · ' + t('unpaid')}</span>
       </div>`;
-    }).join('') : '<div class="empty">مفيش زيارات مسجلة بعد.</div>';
+    }).join('') : `<div class="empty">${t('empty_visits')}</div>`;
   }
 
   function renderActivity() {
+    /** @type {any[]} */
     const items = [];
-    DB.visits.forEach(v => {
+    DB.visits.forEach((/** @type {any} */ v) => {
       const p = patientById(v.patientId);
       if (!p) return;
       items.push({
         key: String(v.date) + 'T00:00:00',
-        title: `زيارة ${VISIT_KIND[v.kind] || ''} — ${p.name}`,
-        sub: (Number(v.fee || 0).toLocaleString('en-US')) + ' ج.م · ' + (v.paid ? 'محصلة' : 'غير محصلة'),
+        title: t('act_visit', { kind: kindName(v.kind), name: pick(p.name) }),
+        sub: money(v.fee) + ' · ' + (v.paid ? t('paid') : t('unpaid')),
         tag: arDate(v.date)
       });
     });
-    DB.patients.forEach(p => {
+    DB.patients.forEach((/** @type {any} */ p) => {
       items.push({
-        key: String(p.addedAt || p.since || '') + '',
-        title: `ملف مريض جديد — ${p.name}`,
-        sub: (p.age ? p.age + ' سنة · ' : '') + (p.phone || 'بدون تليفون'),
+        key: String(p.addedAt || p.since || ''),
+        title: t('act_new_patient', { name: pick(p.name) }),
+        sub: (p.age ? t('years', { n: p.age }) + ' · ' : '') + (pick(p.phone) || t('no_phone')),
         tag: arDate(String(p.addedAt || p.since || '').slice(0, 10))
       });
     });
@@ -156,78 +166,75 @@
     $('#activityList').innerHTML = top.length ? top.map(i => `<div class="srow">
         <span class="t">${esc(i.tag)}</span>
         <span class="n"><b>${esc(i.title)}</b><span>${esc(i.sub)}</span></span>
-      </div>`).join('') : '<div class="empty">لسه مفيش حركة مسجلة.</div>';
+      </div>`).join('') : `<div class="empty">${t('empty_activity')}</div>`;
   }
 
-  function tagHtml(c) {
-    const t = typeOf(c.type);
-    return `<span class="case-tag sev${c.severity}" style="background:${t.color}">${esc(t.name)}</span>`;
+  function tagHtml(/** @type {any} */ c) {
+    const t0 = typeOf(c.type);
+    return `<span class="case-tag sev${c.severity}" style="background:${t0.color}">${esc(typeName(c.type))}</span>`;
   }
 
   function renderLegend() {
-    $('#legend').innerHTML = Object.keys(CASE_TYPES).map(k => {
-      const t = CASE_TYPES[k];
-      return `<span><i style="background:${t.color}"></i>${t.name}</span>`;
-    }).join('');
-    $('#typeChips').innerHTML = '<button class="chip on" data-type="">كل الحالات</button>' +
-      Object.keys(CASE_TYPES).map(k => `<button class="chip" data-type="${k}">${CASE_TYPES[k].name}</button>`).join('');
+    $('#legend').innerHTML = Object.keys(CASE_TYPES).map(k => `<span><i style="background:${typeOf(k).color}"></i>${esc(typeName(k))}</span>`).join('');
+    $('#typeChips').innerHTML = `<button class="chip${state.type ? '' : ' on'}" data-type="">${t('chip_all')}</button>` +
+      Object.keys(CASE_TYPES).map(k => `<button class="chip${state.type === k ? ' on' : ''}" data-type="${k}">${esc(typeName(k))}</button>`).join('');
   }
 
   function renderList() {
-    const q = state.q.trim();
-    const list = DB.patients.filter(p => {
-      const open = openCasesOf(p.id);
+    const q = state.q.trim().toLowerCase();
+    const list = DB.patients.filter((/** @type {any} */ p) => {
       const all = casesOf(p.id);
-      if (state.type && !all.some(c => c.type === state.type)) return false;
+      if (state.type && !all.some((/** @type {any} */ c) => c.type === state.type)) return false;
       if (!q) return true;
-      return (p.name + ' ' + (p.phone || '') + ' ' + (p.notes || '')).indexOf(q) > -1;
+      return (hay(p.name) + ' ' + hay(p.phone) + ' ' + hay(p.notes)).toLowerCase().indexOf(q) > -1;
     });
-    $('#ptCount').textContent = list.length + ' مريض';
+    $('#ptCount').textContent = t('count_patients', { n: list.length });
     if (!DB.patients.length) {
-      $('#plist').innerHTML = `<div class="empty">مفيش مرضى مسجلين. اضغط «+ مريض جديد» وتضيف أول حالة، أو رجّع بيانات العينة من تحت.</div>`;
+      $('#plist').innerHTML = `<div class="empty">${t('empty_patients')}</div>`;
       return;
     }
-    $('#plist').innerHTML = list.map(p => {
+    $('#plist').innerHTML = list.map((/** @type {any} */ p) => {
       const open = openCasesOf(p.id);
-      const nexts = open.map(c => c.next).filter(Boolean).sort();
+      const nexts = open.map((/** @type {any} */ c) => c.next).filter(Boolean).sort();
       const next = nexts[0] || null;
       const dd = next ? dayDiff(next) : null;
-      const dueTxt = next
-        ? (dd < 0 ? 'متأخر ' + Math.abs(dd) + ' يوم' : dd === 0 ? 'متابعة النهاردة' : 'متابعة بعد ' + dd + ' يوم')
-        : 'مفيش متابعة مطلوبة';
+      const dueTxt = !next ? t('due_none')
+        : dd < 0 ? t('due_late', { n: Math.abs(dd) })
+        : dd === 0 ? t('due_today')
+        : t('due_in', { n: dd });
       return `<div class="prow" data-id="${p.id}">
-        <div class="av">${esc(initials(p.name))}</div>
-        <div class="who"><b>${esc(p.name)}</b><span>${p.age ? esc(p.age) + ' سنة · ' : ''}${esc(p.phone || 'بدون تليفون')} · ${open.length} حالة مفتوحة</span></div>
+        <div class="av">${esc(initials(pick(p.name)))}</div>
+        <div class="who"><b>${esc(pick(p.name))}</b><span>${p.age ? esc(t('years', { n: p.age })) + ' · ' : ''}${esc(pick(p.phone) || t('no_phone'))} · ${esc(t('count_open_cases', { n: open.length }))}</span></div>
         <div class="tags">${open.slice(0, 2).map(tagHtml).join('')}</div>
-        <div class="due ${dd !== null && dd < 0 ? 'late' : ''}">${dueTxt}</div>
+        <div class="due ${dd !== null && dd < 0 ? 'late' : ''}">${esc(dueTxt)}</div>
       </div>`;
-    }).join('') || '<div class="empty">مفيش نتايج بالبحث ده.</div>';
+    }).join('') || `<div class="empty">${t('no_results')}</div>`;
   }
 
   function renderDataTools() {
     const empty = !DB.patients.length;
     $('#dataTools').innerHTML = `
-      <button class="btn clay" id="addBtn">+ مريض جديد</button>
-      ${empty ? '<button class="btn ghost" id="restoreBtn">استعادة بيانات العينة</button>'
-              : '<button class="btn ghost danger" id="clearBtn">مسح بيانات العينة والبدء نظيف</button>'}
-      <span class="hint" style="margin:0;align-self:center">البيانات كلها محفوظة على الجهاز ده (localStorage) وباقية بعد إعادة التحميل.</span>`;
-    const add = $('#addBtn'); if (add) add.addEventListener('click', () => openPatientForm());
+      <button class="btn clay" id="addBtn">${t('add_patient_btn')}</button>
+      ${empty ? `<button class="btn ghost" id="restoreBtn">${t('restore_btn')}</button>`
+              : `<button class="btn ghost danger" id="clearBtn">${t('clear_btn')}</button>`}
+      <button class="btn ghost" id="exportBtn">${t('export_btn')}</button>
+      <button class="btn ghost" id="importBtn">${t('import_btn')}</button>
+      <span class="hint" style="margin:0;align-self:center">${t('saved_note')}</span>`;
+    const add = $('#addBtn'); if (add) add.addEventListener('click', () => openPatientForm(0));
+    const exp = $('#exportBtn'); if (exp) exp.addEventListener('click', exportFile);
+    const imp = $('#importBtn'); if (imp) imp.addEventListener('click', () => $('#importFile').click());
     const clr = $('#clearBtn');
     if (clr) clr.addEventListener('click', e => {
-      const b = e.currentTarget;
-      if (b.dataset.armed !== '1') {
-        b.dataset.armed = '1';
-        b.textContent = 'متأكد؟ المسح بيشيل كل المرضى والزيارات';
-        return;
-      }
+      const b0 = e.currentTarget;
+      if (b0.dataset.armed !== '1') { b0.dataset.armed = '1'; b0.textContent = t('clear_armed'); return; }
       Store.clearAll();
       state.q = ''; state.type = '';
-      $('#ptSearch').value = '';
+      /** @type {HTMLInputElement} */ ($('#ptSearch')).value = '';
       renderAll();
-      toast('تم مسح البيانات. ابدأ تضيف مرضاك.');
+      toast(t('toast_cleared'));
     });
     const rst = $('#restoreBtn');
-    if (rst) rst.addEventListener('click', () => { Store.restoreSeed(); renderAll(); toast('رجّعت بيانات العينة.'); });
+    if (rst) rst.addEventListener('click', () => { Store.restoreSeed(); renderAll(); toast(t('toast_restored')); });
   }
 
   function renderAll() {
@@ -241,32 +248,42 @@
     renderLegend();
     renderList();
     renderDataTools();
-    const chips = $$('#typeChips .chip');
-    chips.forEach(c => c.classList.toggle('on', (c.dataset.type || '') === state.type));
+  }
+
+  /* ---------- language ---------- */
+
+  function applyLang(/** @type {string} */ lang) {
+    setLang(lang === 'en' ? 'en' : 'ar');
+    Store.setLang(getLang());
+    document.documentElement.lang = getLang();
+    document.documentElement.dir = getLang() === 'en' ? 'ltr' : 'rtl';
+    document.title = t('doc_title');
+    $$('[data-i18n]').forEach(el => { el.textContent = t(/** @type {any} */ (el.dataset.i18n)); });
+    $$('[data-i18n-ph]').forEach(el => { /** @type {HTMLInputElement} */ (el).placeholder = t(/** @type {any} */ (el.dataset.i18nPh)); });
+    closeSheet();
+    renderAll();
   }
 
   /* ---------- sheet ---------- */
 
-  function showSheet(html) {
+  function showSheet(/** @type {string} */ html) {
     $('#sheet').innerHTML = html;
     $('#drawer').classList.add('open');
-    const close = $('#sheetClose');
-    if (close) close.addEventListener('click', closeSheet);
-    const cancel = $('#cancelBtn');
-    if (cancel) cancel.addEventListener('click', closeSheet);
+    const close = $('#sheetClose'); if (close) close.addEventListener('click', closeSheet);
+    const cancel = $('#cancelBtn'); if (cancel) cancel.addEventListener('click', closeSheet);
   }
   function closeSheet() { $('#drawer').classList.remove('open'); $('#sheet').innerHTML = ''; }
 
-  let toastTimer = null;
-  function toast(msg) {
-    const t = $('#toast');
-    t.textContent = msg;
-    t.hidden = false;
+  let toastTimer = /** @type {any} */ (null);
+  function toast(/** @type {string} */ msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3400);
   }
 
-  function showErr(form, msgs) {
+  function showErr(/** @type {HTMLFormElement} */ form, /** @type {string[]} */ msgs) {
     const box = $('#formErr', form);
     if (!box) return;
     box.hidden = false;
@@ -274,284 +291,385 @@
     box.scrollIntoView({ block: 'nearest' });
   }
 
-  function readForm(form) {
+  function readForm(/** @type {HTMLFormElement} */ form) {
+    /** @type {any} */
     const out = {};
-    new FormData(form).forEach((v, k) => { out[k] = typeof v === 'string' ? v : v; });
-    out.paid = !!form.querySelector('[name=paid]') && form.querySelector('[name=paid]').checked;
+    new FormData(form).forEach((v, k) => { out[k] = v; });
+    const paid = /** @type {HTMLInputElement|null} */ (form.querySelector('[name=paid]'));
+    out.paid = !!(paid && paid.checked);
     return out;
   }
 
-  const typeOptions = sel => Object.keys(CASE_TYPES)
-    .map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${CASE_TYPES[k].name}</option>`).join('');
-  const sevOptions = sel => [1, 2, 3]
-    .map(n => `<option value="${n}"${Number(sel) === n ? ' selected' : ''}>${SEVERITY[n]}</option>`).join('');
-  const kindOptions = sel => Object.keys(VISIT_KIND)
-    .map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${VISIT_KIND[k]}</option>`).join('');
+  const typeOptions = (/** @type {string} */ sel) => Object.keys(CASE_TYPES)
+    .map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(typeName(k))}</option>`).join('');
+  const sevOptions = (/** @type {any} */ sel) => [1, 2, 3]
+    .map(n => `<option value="${n}"${Number(sel) === n ? ' selected' : ''}>${esc(sevName(n))}</option>`).join('');
+  const kindOptions = (/** @type {string} */ sel) => Object.keys(VISIT_KIND_KEYS)
+    .map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(kindName(k))}</option>`).join('');
 
-  function openPatient(id) {
+  /* ---------- patient record ---------- */
+
+  function openPatient(/** @type {number} */ id) {
     const p = patientById(id);
     if (!p) return;
+    currentPatientId = id;
     const cs = casesOf(id);
-    const visits = DB.visits.filter(v => v.patientId === id).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    const appts = DB.appointments.filter(a => a.patientId === id && a.date >= todayISO())
-      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-    const paid = visits.filter(v => v.paid).reduce((a, v) => a + (Number(v.fee) || 0), 0);
+    const visits = DB.visits.filter((/** @type {any} */ v) => v.patientId === id).sort((/** @type {any} */ a, /** @type {any} */ b) => String(b.date).localeCompare(String(a.date)));
+    const appts = DB.appointments.filter((/** @type {any} */ a) => a.patientId === id && a.date >= todayISO())
+      .sort((/** @type {any} */ a, /** @type {any} */ b) => (a.date + a.time).localeCompare(b.date + b.time));
+    const paid = visits.filter((/** @type {any} */ v) => v.paid).reduce((a, v) => a + (Number(v.fee) || 0), 0);
+    const meta = [
+      p.age ? t('years', { n: p.age }) : '',
+      pick(p.sex),
+      pick(p.job),
+      t('patient_since', { date: arDate(p.since) })
+    ].filter(Boolean).join(' · ');
     showSheet(`
-      <button class="close" id="sheetClose">إغلاق</button>
-      <h2>${esc(p.name)}</h2>
-      <div class="meta">${p.age ? esc(p.age) + ' سنة · ' : ''}${esc(p.sex || '')}${p.job ? ' · ' + esc(p.job) : ''} · مريض من ${arDate(p.since)}</div>
+      <button class="close" id="sheetClose">${t('close')}</button>
+      <h2>${esc(pick(p.name))}</h2>
+      <div class="meta">${esc(meta)}</div>
       <div class="toolbar">
-        <button class="btn clay" id="editBtn">تعديل البيانات</button>
-        <button class="btn ghost" id="visitBtn">إضافة زيارة</button>
-        <button class="btn ghost" id="apptBtn">موعد جديد</button>
-        <button class="btn ghost danger" id="delBtn">حذف المريض</button>
+        <button class="btn clay" id="editBtn">${t('edit_btn')}</button>
+        <button class="btn ghost" id="visitBtn">${t('add_visit_btn')}</button>
+        <button class="btn ghost" id="apptBtn">${t('new_appt_btn')}</button>
+        <button class="btn ghost danger" id="delBtn">${t('delete_patient_btn')}</button>
       </div>
       <div class="panel">
-        <div class="kv"><span>التليفون</span><b dir="ltr">${esc(p.phone || '—')}</b></div>
-        <div class="kv"><span>ملاحظات</span><b style="text-align:left">${esc(p.notes || '—')}</b></div>
-        <div class="kv"><span>محصل من المريض</span><b>${money(paid)}</b></div>
+        <div class="kv"><span>${t('phone')}</span><b dir="ltr">${esc(pick(p.phone) || '—')}</b></div>
+        <div class="kv"><span>${t('notes')}</span><b style="text-align:start">${esc(pick(p.notes) || '—')}</b></div>
+        <div class="kv"><span>${t('collected_from')}</span><b>${money(paid)}</b></div>
       </div>
       <div class="panel">
-        <h2 style="margin-bottom:10px">الحالات</h2>
-        ${cs.length ? cs.map(c => {
-          const t = typeOf(c.type);
-          return `<div style="border-inline-start:4px solid ${t.color};padding-inline-start:12px;margin-bottom:14px">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
-              ${tagHtml(c)}<span class="case-tag sev${c.severity}" style="background:${t.color}">${SEVERITY[c.severity] || ''}</span>
-              <span style="font-size:11.5px;color:var(--muted)">${STATUS[c.status] || ''}</span>
+        <h2 style="margin-bottom:10px">${t('cases_heading')}</h2>
+        ${cs.length ? cs.map((/** @type {any} */ c) => {
+          const t0 = typeOf(c.type);
+          return `<div class="caseblock" style="border-inline-start-color:${t0.color}">
+            <div class="casehead">
+              ${tagHtml(c)}<span class="case-tag sev${c.severity}" style="background:${t0.color}">${esc(sevName(c.severity))}</span>
+              <span class="statustxt">${esc(statusName(c.status))}</span>
             </div>
-            <div style="font-size:13.5px"><b>${esc(c.dx || 'بدون تشخيص')}</b></div>
-            <div style="font-size:12.5px;color:var(--muted)">الخطة: ${esc(c.plan || '—')}</div>
-            ${c.next ? `<div style="font-size:12px;color:var(--clay);margin-top:3px">المتابعة القادمة: ${arDate(c.next)}</div>` : ''}
+            <div class="dx"><b>${esc(pick(c.dx) || t('no_dx'))}</b></div>
+            <div class="plan">${esc(t('plan_label', { plan: pick(c.plan) || '—' }))}</div>
+            ${c.next ? `<div class="nextline">${esc(t('next_followup', { date: arDate(c.next) }))}</div>` : ''}
           </div>`;
-        }).join('') : '<div class="empty">مفيش حالة مسجلة للمريض ده.</div>'}
+        }).join('') : `<div class="empty">${t('empty_cases')}</div>`}
       </div>
       <div class="panel">
-        <h2 style="margin-bottom:8px">الزيارات</h2>
-        ${visits.length ? visits.map(v => `<div class="visit">
+        <h2 style="margin-bottom:8px">${t('visits_heading')}</h2>
+        ${visits.length ? visits.map((/** @type {any} */ v) => `<div class="visit">
           <span class="d">${arDate(v.date)}</span>
-          <span class="k">${esc(VISIT_KIND[v.kind] || 'زيارة')}</span>
-          <span class="f ${v.paid ? '' : 'unpaid'}">${Number(v.fee || 0).toLocaleString('en-US')} ${v.paid ? '' : '(غير محصلة)'}</span>
-        </div>`).join('') : '<div class="empty">مفيش زيارات مسجلة.</div>'}
+          <span class="k">${esc(kindName(v.kind))}</span>
+          <span class="f ${v.paid ? '' : 'unpaid'}">${Number(v.fee || 0).toLocaleString('en-US')}${v.paid ? '' : ' (' + t('unpaid') + ')'}</span>
+          <span class="vact">
+            <button class="mini" data-vedit="${v.id}">${t('visit_edit')}</button>
+            <button class="mini danger" data-vdel="${v.id}">${t('visit_delete')}</button>
+          </span>
+        </div>`).join('') : `<div class="empty">${t('empty_visits')}</div>`}
       </div>
       <div class="panel">
-        <h2 style="margin-bottom:8px">مواعيد قادمة</h2>
-        ${appts.length ? appts.map(a => `<div class="visit">
+        <h2 style="margin-bottom:8px">${t('upcoming_heading')}</h2>
+        ${appts.length ? appts.map((/** @type {any} */ a) => `<div class="visit">
           <span class="d">${arDate(a.date)}</span>
-          <span class="k">${esc(a.time || '')} · ${esc(a.kind || 'متابعة')}</span>
-        </div>`).join('') : '<div class="empty">مفيش مواعيد قادمة.</div>'}
+          <span class="k">${esc((a.time || '') + ' · ' + pick(a.kind))}</span>
+        </div>`).join('') : `<div class="empty">${t('empty_appts')}</div>`}
       </div>
     `);
     $('#editBtn').addEventListener('click', () => openPatientForm(id));
-    $('#visitBtn').addEventListener('click', () => openVisitForm(id));
+    $('#visitBtn').addEventListener('click', () => openVisitForm(id, 0));
     $('#apptBtn').addEventListener('click', () => openApptForm(id));
     $('#delBtn').addEventListener('click', e => {
-      const b = e.currentTarget;
-      if (b.dataset.armed !== '1') {
-        b.dataset.armed = '1';
-        b.textContent = 'متأكد؟ الحذف نهائي';
-        return;
-      }
+      const b0 = /** @type {HTMLButtonElement} */ (e.currentTarget);
+      if (b0.dataset.armed !== '1') { b0.dataset.armed = '1'; b0.textContent = t('delete_armed'); return; }
       Store.deletePatient(id);
       closeSheet();
       renderAll();
-      toast('تم حذف المريض وكل زياراته.');
+      toast(t('toast_deleted'));
     });
   }
 
-  function openPatientForm(id) {
+  /* زيارة: تعديل أو حذف — مستمع واحد على الشيت، مش واحد لكل فتح */
+  function onSheetClick(/** @type {MouseEvent} */ e) {
+    const el = /** @type {HTMLElement} */ (e.target);
+    const editId = el.getAttribute('data-vedit');
+    const delId = el.getAttribute('data-vdel');
+    if (!editId && !delId) return;
+    const pid = currentPatientId;
+    if (editId) { openVisitForm(pid, Number(editId)); return; }
+    if (el.dataset.armed !== '1') { el.dataset.armed = '1'; el.textContent = t('visit_delete_armed'); return; }
+    Store.deleteVisit(Number(delId));
+    renderAll();
+    openPatient(pid);
+    toast(t('toast_visit_deleted'));
+  }
+
+  /* ---------- forms ---------- */
+
+  function openPatientForm(/** @type {number} */ id) {
     const p = id ? patientById(id) : null;
     const cs = p ? casesOf(id) : [];
-    const c = cs.find(x => x.status !== 'closed') || cs[0] || null;
+    const c = cs.find((/** @type {any} */ x) => x.status !== 'closed') || cs[0] || null;
     showSheet(`
-      <button class="close" id="sheetClose">إغلاق</button>
-      <h2>${p ? 'تعديل بيانات المريض' : 'مريض جديد'}</h2>
-      <div class="meta">${p ? 'عدّل اللي محتاج تعديله واحفظ.' : 'الاسم مطلوب. الباقي تقدر تكمله بعدين من ملف المريض.'}</div>
+      <button class="close" id="sheetClose">${t('close')}</button>
+      <h2>${p ? t('edit_patient_title') : t('new_patient_title')}</h2>
+      <div class="meta">${p ? t('form_edit_meta') : t('form_new_meta')}</div>
       <form id="pf" class="form" novalidate>
         ${p ? `<input type="hidden" name="caseId" value="${c ? c.id : ''}">` : ''}
-        <label class="field"><span>اسم المريض *</span><input name="name" autocomplete="off" value="${p ? esc(p.name) : ''}" placeholder="الاسم بالكامل"></label>
+        <label class="field"><span>${t('f_name')}</span><input name="name" autocomplete="off" value="${p ? esc(pick(p.name)) : ''}" placeholder="${t('f_name_ph')}"></label>
         <div class="grid2 tight">
-          <label class="field"><span>التليفون</span><input name="phone" inputmode="tel" value="${p ? esc(p.phone || '') : ''}" placeholder="01xxxxxxxxx"></label>
-          <label class="field"><span>السن</span><input name="age" inputmode="numeric" value="${p && p.age != null ? esc(p.age) : ''}" placeholder="45"></label>
+          <label class="field"><span>${t('f_phone')}</span><input name="phone" inputmode="tel" value="${p ? esc(pick(p.phone)) : ''}" placeholder="01xxxxxxxxx"></label>
+          <label class="field"><span>${t('f_age')}</span><input name="age" inputmode="numeric" value="${p && p.age != null ? esc(p.age) : ''}" placeholder="45"></label>
         </div>
         <div class="grid2 tight">
-          <label class="field"><span>النوع</span><select name="sex">
-            <option value="ذكر"${p && p.sex === 'ذكر' ? ' selected' : ''}>ذكر</option>
-            <option value="أنثى"${p && p.sex === 'أنثى' ? ' selected' : ''}>أنثى</option>
+          <label class="field"><span>${t('f_sex')}</span><select name="sex">
+            <option value="${t('f_male')}"${p && pick(p.sex) === t('f_male') ? ' selected' : ''}>${t('f_male')}</option>
+            <option value="${t('f_female')}"${p && pick(p.sex) === t('f_female') ? ' selected' : ''}>${t('f_female')}</option>
           </select></label>
-          <label class="field"><span>الوظيفة</span><input name="job" value="${p ? esc(p.job || '') : ''}" placeholder="اختياري"></label>
+          <label class="field"><span>${t('f_job')}</span><input name="job" value="${p ? esc(pick(p.job)) : ''}" placeholder="${t('f_optional')}"></label>
         </div>
-        <label class="field"><span>ملاحظات طبية</span><textarea name="notes" rows="2" placeholder="حساسية، أمراض مزمنة، أدوية">${p ? esc(p.notes || '') : ''}</textarea></label>
-        <div class="sec">الحالة</div>
+        <label class="field"><span>${t('f_notes')}</span><textarea name="notes" rows="2" placeholder="${t('f_notes_ph')}">${p ? esc(pick(p.notes)) : ''}</textarea></label>
+        <div class="sec">${t('sec_case')}</div>
         <div class="grid2 tight">
-          <label class="field"><span>نوع الحالة</span><select name="type">${typeOptions(c ? c.type : 'knee')}</select></label>
-          <label class="field"><span>الشدة</span><select name="severity">${sevOptions(c ? c.severity : 2)}</select></label>
+          <label class="field"><span>${t('f_type')}</span><select name="type">${typeOptions(c ? c.type : 'knee')}</select></label>
+          <label class="field"><span>${t('f_severity')}</span><select name="severity">${sevOptions(c ? c.severity : 2)}</select></label>
         </div>
-        <label class="field"><span>التشخيص</span><input name="dx" value="${c ? esc(c.dx || '') : ''}" placeholder="مثال: خشونة الركبة اليمنى درجة ثانية"></label>
-        <label class="field"><span>الخطة</span><input name="plan" value="${c ? esc(c.plan || '') : ''}" placeholder="علاج طبيعي، حقن، جراحة..."></label>
-        <label class="field"><span>المتابعة القادمة</span><input name="next" type="date" value="${c && c.next ? esc(c.next) : ''}"></label>
+        <label class="field"><span>${t('f_dx')}</span><input name="dx" value="${c ? esc(pick(c.dx)) : ''}" placeholder="${t('f_dx_ph')}"></label>
+        <label class="field"><span>${t('f_plan')}</span><input name="plan" value="${c ? esc(pick(c.plan)) : ''}" placeholder="${t('f_plan_ph')}"></label>
+        <label class="field"><span>${t('f_next')}</span><input name="next" type="date" value="${c && c.next ? esc(c.next) : ''}"></label>
         <p class="err" id="formErr" hidden></p>
         <div class="actions">
-          <button class="btn clay" type="submit">${p ? 'حفظ التعديلات' : 'حفظ المريض'}</button>
-          <button class="btn ghost" type="button" id="cancelBtn">إلغاء</button>
+          <button class="btn clay" type="submit">${p ? t('save_edits') : t('save_patient')}</button>
+          <button class="btn ghost" type="button" id="cancelBtn">${t('cancel')}</button>
         </div>
       </form>
     `);
-    const form = $('#pf');
+    const form = /** @type {HTMLFormElement} */ ($('#pf'));
     form.addEventListener('submit', e => {
       e.preventDefault();
       const f = readForm(form);
+      /** @type {string[]} */
       const errs = [];
-      if (!String(f.name || '').trim()) errs.push('اكتب اسم المريض.');
-      if (String(f.phone || '').trim() && !/^[0-9+\s-]{6,}$/.test(String(f.phone).trim())) errs.push('التليفون لازم يكون أرقام.');
-      if (String(f.age || '').trim() && (!/^\d{1,3}$/.test(String(f.age).trim()) || Number(f.age) > 120)) errs.push('السن لازم رقم بين 0 و120.');
-      if (!f.type) errs.push('اختار نوع الحالة.');
+      if (!String(f.name || '').trim()) errs.push(t('err_name'));
+      if (String(f.phone || '').trim() && !/^[0-9+\s-]{6,}$/.test(String(f.phone).trim())) errs.push(t('err_phone'));
+      if (String(f.age || '').trim() && (!/^\d{1,3}$/.test(String(f.age).trim()) || Number(f.age) > 120)) errs.push(t('err_age'));
+      if (!f.type) errs.push(t('err_type'));
       if (errs.length) { showErr(form, errs); return; }
       if (p) {
         Store.updatePatient(id, f);
         renderAll();
         openPatient(id);
-        toast('تم حفظ التعديلات.');
+        toast(t('toast_saved_edit'));
       } else {
         const r = Store.addPatient(f);
         state.q = ''; state.type = '';
-        $('#ptSearch').value = '';
+        /** @type {HTMLInputElement} */ ($('#ptSearch')).value = '';
         renderAll();
         openPatient(r.patient.id);
-        toast('تم حفظ المريض ' + r.patient.name);
+        toast(t('toast_saved_patient', { name: pick(r.patient.name) }));
       }
     });
   }
 
-  function openVisitForm(id) {
+  function openVisitForm(/** @type {number} */ id, /** @type {number} */ visitId) {
     const p = patientById(id);
     if (!p) return;
+    const v = visitId ? DB.visits.find((/** @type {any} */ x) => x.id === visitId) : null;
     const cs = openCasesOf(id).length ? openCasesOf(id) : casesOf(id);
     showSheet(`
-      <button class="close" id="sheetClose">إغلاق</button>
-      <h2>زيارة جديدة</h2>
-      <div class="meta">${esc(p.name)} — الزيارة بتتسجل على الحالة، والرسوم المحصلة بتدخل في حساب الإيراد.</div>
+      <button class="close" id="sheetClose">${t('close')}</button>
+      <h2>${v ? t('edit_visit_title') : t('visit_title')}</h2>
+      <div class="meta">${esc(t('visit_meta', { name: pick(p.name) }))}</div>
       <form id="vf" class="form" novalidate>
         <div class="grid2 tight">
-          <label class="field"><span>التاريخ *</span><input name="date" type="date" value="${todayISO()}"></label>
-          <label class="field"><span>نوع الزيارة</span><select name="kind">${kindOptions('followup')}</select></label>
+          <label class="field"><span>${t('f_date')}</span><input name="date" type="date" value="${v ? esc(v.date) : todayISO()}"></label>
+          <label class="field"><span>${t('f_visit_kind')}</span><select name="kind">${kindOptions(v ? v.kind : 'followup')}</select></label>
         </div>
         <div class="grid2 tight">
-          <label class="field"><span>الحالة</span><select name="caseId">
-            ${cs.length ? cs.map(c => `<option value="${c.id}">${esc(typeOf(c.type).name)} — ${esc(c.dx || 'بدون تشخيص')}</option>`).join('') : '<option value="">بدون حالة</option>'}
+          <label class="field"><span>${t('f_case')}</span><select name="caseId">
+            ${cs.length ? cs.map((/** @type {any} */ c) => `<option value="${c.id}"${v && v.caseId === c.id ? ' selected' : ''}>${esc(typeName(c.type))} — ${esc(pick(c.dx) || t('no_dx'))}</option>`).join('') : `<option value="">${t('no_case')}</option>`}
           </select></label>
-          <label class="field"><span>الرسوم (ج.م) *</span><input name="fee" inputmode="numeric" value="250"></label>
+          <label class="field"><span>${t('f_fee')}</span><input name="fee" inputmode="numeric" value="${v ? v.fee : 250}"></label>
         </div>
-        <label class="field check"><input type="checkbox" name="paid" checked><span>الرسوم اتحصلت</span></label>
-        <label class="field"><span>المتابعة القادمة بعد الزيارة</span><input name="next" type="date"></label>
+        <label class="field check"><input type="checkbox" name="paid"${!v || v.paid ? ' checked' : ''}><span>${t('f_paid')}</span></label>
+        <label class="field"><span>${t('f_next_after')}</span><input name="next" type="date" value=""></label>
         <p class="err" id="formErr" hidden></p>
         <div class="actions">
-          <button class="btn clay" type="submit">تسجيل الزيارة</button>
-          <button class="btn ghost" type="button" id="cancelBtn">إلغاء</button>
+          <button class="btn clay" type="submit">${t('save_visit')}</button>
+          <button class="btn ghost" type="button" id="cancelBtn">${t('cancel')}</button>
         </div>
       </form>
     `);
-    const form = $('#vf');
+    const form = /** @type {HTMLFormElement} */ ($('#vf'));
     form.addEventListener('submit', e => {
       e.preventDefault();
       const f = readForm(form);
+      /** @type {string[]} */
       const errs = [];
-      if (!f.date) errs.push('اختار تاريخ الزيارة.');
-      if (!/^\d+$/.test(String(f.fee || '').trim())) errs.push('الرسوم لازم تكون رقم.');
+      if (!f.date) errs.push(t('err_date'));
+      if (!/^\d+$/.test(String(f.fee || '').trim())) errs.push(t('err_fee'));
       if (errs.length) { showErr(form, errs); return; }
-      Store.addVisit(id, f);
-      renderAll();
-      openPatient(id);
-      toast('تم تسجيل الزيارة.');
+      if (v) {
+        Store.updateVisit(v.id, f);
+        renderAll();
+        openPatient(id);
+        toast(t('toast_visit_edit'));
+      } else {
+        Store.addVisit(id, f);
+        renderAll();
+        openPatient(id);
+        toast(t('toast_visit'));
+      }
     });
   }
 
-  function openApptForm(id) {
+  function openApptForm(/** @type {number} */ id) {
     const p = patientById(id);
     if (!p) return;
     showSheet(`
-      <button class="close" id="sheetClose">إغلاق</button>
-      <h2>موعد جديد</h2>
-      <div class="meta">${esc(p.name)} — الموعد بيظهر في «مواعيد النهاردة» لما يجي يومه.</div>
+      <button class="close" id="sheetClose">${t('close')}</button>
+      <h2>${t('appt_title')}</h2>
+      <div class="meta">${esc(t('appt_meta', { name: pick(p.name) }))}</div>
       <form id="af" class="form" novalidate>
         <div class="grid2 tight">
-          <label class="field"><span>التاريخ *</span><input name="date" type="date" value="${todayISO()}"></label>
-          <label class="field"><span>الساعة</span><input name="time" type="time" value="18:00"></label>
+          <label class="field"><span>${t('f_date')}</span><input name="date" type="date" value="${todayISO()}"></label>
+          <label class="field"><span>${t('f_time')}</span><input name="time" type="time" value="18:00"></label>
         </div>
-        <label class="field"><span>نوع الموعد</span><input name="kind" value="متابعة"></label>
+        <label class="field"><span>${t('f_appt_kind')}</span><input name="kind" value="${esc(kindName('followup'))}"></label>
         <p class="err" id="formErr" hidden></p>
         <div class="actions">
-          <button class="btn clay" type="submit">حفظ الموعد</button>
-          <button class="btn ghost" type="button" id="cancelBtn">إلغاء</button>
+          <button class="btn clay" type="submit">${t('save_appt')}</button>
+          <button class="btn ghost" type="button" id="cancelBtn">${t('cancel')}</button>
         </div>
       </form>
     `);
-    const form = $('#af');
+    const form = /** @type {HTMLFormElement} */ ($('#af'));
     form.addEventListener('submit', e => {
       e.preventDefault();
       const f = readForm(form);
-      if (!f.date) { showErr(form, ['اختار تاريخ الموعد.']); return; }
+      if (!f.date) { showErr(form, [t('err_appt_date')]); return; }
       Store.addAppointment(id, f);
       renderAll();
       openPatient(id);
-      toast('تم حفظ الموعد.');
+      toast(t('toast_appt'));
     });
+  }
+
+  /* ---------- export / import ---------- */
+
+  function exportFile() {
+    const blob = new Blob([Store.exportData()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'jazzar-clinic-' + todayISO() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast(t('toast_exported'));
+  }
+
+  function importPicked(/** @type {File} */ file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      let obj = null;
+      try { obj = JSON.parse(String(reader.result)); } catch (e) { obj = null; }
+      if (!obj || !Array.isArray(obj.patients)) { toast(t('toast_import_failed')); return; }
+      const nP = obj.patients.length, nV = Array.isArray(obj.visits) ? obj.visits.length : 0;
+      showSheet(`
+        <button class="close" id="sheetClose">${t('close')}</button>
+        <h2>${t('import_confirm_title')}</h2>
+        <div class="meta">${esc(file.name)}</div>
+        <p class="hint" style="margin:0 0 16px">${esc(t('import_confirm_meta', { p: nP, v: nV }))}</p>
+        <div class="actions">
+          <button class="btn clay" id="importGo">${t('import_replace')}</button>
+          <button class="btn ghost" type="button" id="cancelBtn">${t('import_cancel')}</button>
+        </div>
+      `);
+      $('#importGo').addEventListener('click', () => {
+        try {
+          Store.importData(obj);
+          state.q = ''; state.type = '';
+          /** @type {HTMLInputElement} */ ($('#ptSearch')).value = '';
+          closeSheet();
+          renderAll();
+          toast(t('toast_imported', { p: nP }));
+        } catch (e) {
+          closeSheet();
+          toast(t('toast_import_failed'));
+        }
+      });
+    };
+    reader.onerror = () => toast(t('toast_import_failed'));
+    reader.readAsText(file);
   }
 
   /* ---------- wiring ---------- */
 
   function wire() {
-    $('#ptSearch').addEventListener('input', e => { state.q = e.target.value; renderList(); });
+    $('#ptSearch').addEventListener('input', e => { state.q = /** @type {HTMLInputElement} */ (e.target).value; renderList(); });
     $('#typeChips').addEventListener('click', e => {
-      const b = e.target.closest('.chip');
-      if (!b) return;
-      state.type = b.dataset.type || '';
-      $$('#typeChips .chip').forEach(x => x.classList.toggle('on', x === b));
+      const b0 = /** @type {HTMLElement} */ (e.target);
+      const chip = b0.closest('.chip');
+      if (!chip) return;
+      state.type = /** @type {HTMLElement} */ (chip).dataset.type || '';
+      $$('#typeChips .chip').forEach(x => x.classList.toggle('on', x === chip));
       renderList();
     });
     document.addEventListener('click', e => {
-      const row = e.target.closest('.prow');
-      if (row) { openPatient(Number(row.dataset.id)); return; }
-      const openBtn = e.target.closest('[data-open]');
-      if (openBtn) { openPatient(Number(openBtn.dataset.open)); return; }
+      const el = /** @type {HTMLElement} */ (e.target);
+      const row = el.closest('.prow');
+      if (row) { openPatient(Number(/** @type {HTMLElement} */ (row).dataset.id)); return; }
+      const openBtn = el.closest('[data-open]');
+      if (openBtn) { openPatient(Number(/** @type {HTMLElement} */ (openBtn).dataset.open)); return; }
     });
-    $('#topAddBtn').addEventListener('click', () => openPatientForm());
-    $('#drawer').addEventListener('click', e => { if (e.target.id === 'drawer') closeSheet(); });
+    $('#topAddBtn').addEventListener('click', () => openPatientForm(0));
+    $('#sheet').addEventListener('click', onSheetClick);
+    $('#drawer').addEventListener('click', e => { if (/** @type {HTMLElement} */ (e.target).id === 'drawer') closeSheet(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+    $('#langBtn').addEventListener('click', () => applyLang(getLang() === 'en' ? 'ar' : 'en'));
+    $('#langBtnTop').addEventListener('click', () => applyLang(getLang() === 'en' ? 'ar' : 'en'));
+    const fileInput = /** @type {HTMLInputElement} */ ($('#importFile'));
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files && fileInput.files[0];
+      if (f) importPicked(f);
+      fileInput.value = '';
+    });
   }
 
   /* install */
+  /** @type {any} */
   let deferred = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault(); deferred = e;
-    const b = $('#installBtn'); if (b) b.hidden = false;
-    const h = $('#installHint'); if (h) h.textContent = 'التطبيق جاهز للتثبيت على الجهاز.';
+    const b0 = $('#installBtn'); if (b0) b0.hidden = false;
+    const h = $('#installHint'); if (h) h.textContent = t('install_ready');
   });
   window.addEventListener('appinstalled', () => {
-    const h = $('#installHint'); if (h) h.textContent = 'تم تثبيت التطبيق على الجهاز.';
-    const b = $('#installBtn'); if (b) b.hidden = true;
+    const h = $('#installHint'); if (h) h.textContent = t('install_done');
+    const b0 = $('#installBtn'); if (b0) b0.hidden = true;
   });
 
   document.addEventListener('DOMContentLoaded', () => {
     Store.init();
+    setLang(Store.getLang());
     wire();
-    renderAll();
+    applyLang(getLang());
     if (Store.memoryOnly()) {
       const h = $('#installHint');
-      if (h) h.textContent = 'المتصفح مانع التخزين على الجهاز — التعديلات مش هتتحفظ بعد الإغلاق.';
+      if (h) h.textContent = t('install_blocked');
     }
-    const b = $('#installBtn');
-    if (b) b.addEventListener('click', async () => {
+    const b0 = $('#installBtn');
+    if (b0) b0.addEventListener('click', async () => {
       if (!deferred) {
         const h = $('#installHint');
-        if (h) h.textContent = 'التثبيت من قائمة المتصفح: «إضافة إلى الشاشة الرئيسية».';
+        if (h) h.textContent = t('install_menu');
         return;
       }
       deferred.prompt();
       const { outcome } = await deferred.userChoice;
       const h = $('#installHint');
-      if (h) h.textContent = outcome === 'accepted' ? 'بدأ التثبيت.' : 'تم إلغاء التثبيت.';
-      deferred = null; b.hidden = true;
+      if (h) h.textContent = outcome === 'accepted' ? t('install_started') : t('install_cancelled');
+      deferred = null; b0.hidden = true;
     });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
