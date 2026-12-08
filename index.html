@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عيادة الجزار — إدارة الحالات</title>
-<meta name="description" content="نظام إدارة عيادة جراحة العظام: المرضى، الحالات المصنفة بالألوان، المتابعات والزيارات.">
+<meta name="description" content="نظام إدارة عيادة جراحة العظام: المرضى، الحالات المصنفة بالألوان، المتابعات والزيارات. Arabic and English.">
 <meta name="theme-color" content="#12203A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -20,35 +20,37 @@
     <div class="side-inner">
       <div class="brand">
         <span class="m"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
-        <span><b>عيادة د. سامي الجزار</b><span>جراحة العظام والمفاصل</span></span>
+        <span><b data-i18n="app_name">عيادة د. سامي الجزار</b><span data-i18n="app_specialty">جراحة العظام والمفاصل</span></span>
       </div>
       <nav>
-        <a href="#today" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>لوحة اليوم</a>
-        <a href="#patients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 11h4M19 9v4"/></svg>المرضى والحالات</a>
-        <a href="#appointments"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>المواعيد</a>
-        <a href="#money"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-6 3 3 4-6"/></svg>الإيرادات</a>
+        <a href="#today" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-i18n="nav_today">لوحة اليوم</span></a>
+        <a href="#patients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 11h4M19 9v4"/></svg><span data-i18n="nav_patients">المرضى والحالات</span></a>
+        <a href="#appointments"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span data-i18n="nav_appointments">المواعيد</span></a>
+        <a href="#money"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-6 3 3 4-6"/></svg><span data-i18n="nav_money">الإيرادات</span></a>
       </nav>
-      <div class="foot">بياناتك محفوظة على الجهاز<br>وتعمل بدون إنترنت بعد أول فتح</div>
+      <button class="langbtn" id="langBtn" type="button" data-i18n="lang_btn">English</button>
+      <div class="foot"><span data-i18n="foot_saved">بياناتك محفوظة على الجهاز</span><br><span data-i18n="foot_offline">وتعمل بدون إنترنت بعد أول فتح</span></div>
     </div>
   </aside>
 
   <div class="main">
     <div class="top">
       <div>
-        <h1>لوحة اليوم</h1>
-        <div class="sub" id="installHint">ثبّت التطبيق على الموبايل أو الكمبيوتر للعمل بدون إنترنت</div>
+        <h1 data-i18n="h1_today">لوحة اليوم</h1>
+        <div class="sub" id="installHint" data-i18n="install_hint">ثبّت التطبيق على الموبايل أو الكمبيوتر للعمل بدون إنترنت</div>
       </div>
       <div class="sp">
-        <button class="btn clay" id="topAddBtn">+ مريض جديد</button>
-        <button class="btn ghost" id="installBtn" hidden>تثبيت التطبيق</button>
+        <button class="btn clay" id="topAddBtn" data-i18n="add_patient_btn">+ مريض جديد</button>
+        <button class="btn ghost" id="installBtn" data-i18n="install_btn" hidden>تثبيت التطبيق</button>
+        <button class="btn ghost" id="langBtnTop" type="button" data-i18n="lang_btn">English</button>
       </div>
     </div>
 
     <div class="content" id="today">
       <div class="grid4">
-        <div class="stat"><b id="statToday">0</b><span>مواعيد النهاردة</span></div>
-        <div class="stat"><b id="statActive">0</b><span>حالات مفتوحة</span></div>
-        <div class="stat alert"><b id="statDue">0</b><span>متابعات متأخرة</span></div>
+        <div class="stat"><b id="statToday">0</b><span data-i18n="stat_today">مواعيد النهاردة</span></div>
+        <div class="stat"><b id="statActive">0</b><span data-i18n="stat_active">حالات مفتوحة</span></div>
+        <div class="stat alert"><b id="statDue">0</b><span data-i18n="stat_due">متابعات متأخرة</span></div>
         <div class="stat"><b id="statMoney">0</b><span id="statMoneyUnit">ج.م محصلة الشهر ده</span></div>
       </div>
 
@@ -56,8 +58,8 @@
         <div class="panel" id="appointments">
           <div class="row">
             <div class="grow">
-              <h2>مواعيد النهاردة</h2>
-              <p class="hint">المواعيد المسجلة بتاريخ النهاردة، بالترتيب. تضيف موعد من ملف المريض.</p>
+              <h2 data-i18n="today_title">مواعيد النهاردة</h2>
+              <p class="hint" data-i18n="today_hint">المواعيد المسجلة بتاريخ النهاردة، بالترتيب. تضيف موعد من ملف المريض.</p>
             </div>
             <span class="chip flat" id="todayCount">0</span>
           </div>
@@ -66,8 +68,8 @@
         <div class="panel" id="overdue">
           <div class="row">
             <div class="grow">
-              <h2>متابعات متأخرة</h2>
-              <p class="hint">حالات لسه مفتوحة وعدّت تاريخ المتابعة بتاعها.</p>
+              <h2 data-i18n="overdue_title">متابعات متأخرة</h2>
+              <p class="hint" data-i18n="overdue_hint">حالات لسه مفتوحة وعدّت تاريخ المتابعة بتاعها.</p>
             </div>
             <span class="chip flat" id="dueCount">0</span>
           </div>
@@ -78,8 +80,8 @@
       <div class="panel" id="cases">
         <div class="row">
           <div class="grow">
-            <h2>الحالات المفتوحة حسب النوع</h2>
-            <p class="hint">كل حالة لسه مفتوحة محسوبة على نوعها، من البيانات المسجلة فعلاً.</p>
+            <h2 data-i18n="cases_title">الحالات المفتوحة حسب النوع</h2>
+            <p class="hint" data-i18n="cases_hint">كل حالة لسه مفتوحة محسوبة على نوعها، من البيانات المسجلة فعلاً.</p>
           </div>
           <span class="chip flat" id="barsTotal">0</span>
         </div>
@@ -89,43 +91,44 @@
       <div class="panel" id="patients">
         <div class="row">
           <div class="grow">
-            <h2>المرضى والحالات</h2>
-            <p class="hint">كل حالة بلون نوعها، وكل ما زادت الشدة زاد وضوح اللون. دوس على أي مريض تشوف ملفه وزياراته.</p>
+            <h2 data-i18n="patients_title">المرضى والحالات</h2>
+            <p class="hint" data-i18n="patients_hint">كل حالة بلون نوعها، وكل ما زادت الشدة زاد وضوح اللون. دوس على أي مريض تشوف ملفه وزياراته.</p>
           </div>
-          <span class="chip flat" id="ptCount" style="pointer-events:none">0 مريض</span>
+          <span class="chip flat" id="ptCount" style="pointer-events:none">0</span>
         </div>
 
         <div class="legend" id="legend"></div>
         <div class="search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input id="ptSearch" type="search" placeholder="ابحث بالاسم أو التليفون" autocomplete="off">
+          <input id="ptSearch" type="search" data-i18n-ph="search_ph" placeholder="ابحث بالاسم أو التليفون" autocomplete="off">
         </div>
         <div class="chips" id="typeChips"></div>
         <div class="plist" id="plist"></div>
         <div class="datatools" id="dataTools"></div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
       </div>
 
       <div class="panel" id="money">
         <div class="row">
           <div class="grow">
-            <h2>الإيرادات</h2>
-            <p class="hint">المحصّل بيتحسب من الزيارات المسجلة «مدفوعة» بس — مفيش رقم بيتكتب بإيدك.</p>
+            <h2 data-i18n="money_title">الإيرادات</h2>
+            <p class="hint" data-i18n="money_hint">المحصّل بيتحسب من الزيارات المسجلة «مدفوعة» بس — مفيش رقم بيتكتب بإيدك.</p>
           </div>
         </div>
         <div class="grid2 tight">
-          <div class="stat"><b id="mNow">0</b><span>الشهر الحالي</span></div>
-          <div class="stat"><b id="mPrev">0</b><span>الشهر اللي فات</span></div>
+          <div class="stat"><b id="mNow">0</b><span data-i18n="money_this_month">الشهر الحالي</span></div>
+          <div class="stat"><b id="mPrev">0</b><span data-i18n="money_last_month">الشهر اللي فات</span></div>
         </div>
         <p class="hint" id="mDelta" style="margin:12px 0 0"></p>
-        <div class="kv"><span>إجمالي محصل من أول تسجيل</span><b id="mTotal">0</b></div>
-        <div class="kv"><span>زيارات لسه غير محصلة</span><b id="mUnpaid" style="color:var(--clay)">0</b></div>
-        <h3 class="sub2">آخر الزيارات</h3>
+        <div class="kv"><span data-i18n="money_total">إجمالي محصل من أول تسجيل</span><b id="mTotal">0</b></div>
+        <div class="kv"><span data-i18n="money_unpaid">زيارات لسه غير محصلة</span><b id="mUnpaid" style="color:var(--clay)">0</b></div>
+        <h3 class="sub2" data-i18n="money_recent">آخر الزيارات</h3>
         <div class="slist" id="recentVisits"></div>
       </div>
 
       <div class="panel" id="activity">
-        <h2>آخر الحركة</h2>
-        <p class="hint">أحدث الزيارات والمرضى اللي اتسجلوا في العيادة.</p>
+        <h2 data-i18n="activity_title">آخر الحركة</h2>
+        <p class="hint" data-i18n="activity_hint">أحدث الزيارات والمرضى اللي اتسجلوا في العيادة.</p>
         <div class="slist" id="activityList"></div>
       </div>
     </div>
@@ -136,12 +139,13 @@
 <div class="toast" id="toast" hidden></div>
 
 <nav class="tabs">
-  <a href="#today" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>اليوم</a>
-  <a href="#patients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 11h4M19 9v4"/></svg>المرضى</a>
-  <a href="#appointments"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>المواعيد</a>
-  <a href="#money"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-6 3 3 4-6"/></svg>الإيرادات</a>
+  <a href="#today" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-i18n="nav_today">اليوم</span></a>
+  <a href="#patients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 11h4M19 9v4"/></svg><span data-i18n="nav_patients">المرضى</span></a>
+  <a href="#appointments"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span data-i18n="nav_appointments">المواعيد</span></a>
+  <a href="#money"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-6 3 3 4-6"/></svg><span data-i18n="nav_money">الإيرادات</span></a>
 </nav>
 
+<script src="dict.js"></script>
 <script src="data.js"></script>
 <script src="store.js"></script>
 <script src="app.js"></script>
