@@ -134,9 +134,10 @@ const Store = (function () {
       kind: input.kind || 'followup'
     };
     db.visits.push(v);
-    if (v.caseId && input.next !== undefined) {
+    // leaving the follow-up field empty keeps the case's existing follow-up date
+    if (v.caseId && input.next) {
       const k = db.cases.find(c => c.id === v.caseId);
-      if (k) k.next = input.next || null;
+      if (k) k.next = input.next;
     }
     save();
     return v;
