@@ -242,7 +242,7 @@
       <button class="btn ghost" id="exportBtn">${t('export_btn')}</button>
       <button class="btn ghost" id="importBtn">${t('import_btn')}</button>
       <span class="hint" style="margin:0;align-self:center">${t('saved_note')}</span>
-      <div class="demo inline" style="flex:1 0 100%;margin-top:10px" role="note"><b>${t('demo_export_note')}</b></div>`;
+      <p class="hint" style="flex:1 0 100%;margin:10px 0 0" data-i18n="export_warn">${t('export_warn')}</p>`;
     const add = $('#addBtn'); if (add) add.addEventListener('click', () => openPatientForm(0));
     const exp = $('#exportBtn'); if (exp) exp.addEventListener('click', exportFile);
     const imp = $('#importBtn'); if (imp) imp.addEventListener('click', () => $('#importFile').click());
