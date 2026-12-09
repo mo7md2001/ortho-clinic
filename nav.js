@@ -22,8 +22,19 @@
     return f ? f : 'index.html';
   }
 
+  /* الشريط العلوي في كل صفحة بيقول الحقيقة: البيانات على الجهاز ده بس */
+  function renderNotice() {
+    const box = document.querySelector('.demo[role=note]');
+    if (!box) return;
+    const b = box.querySelector('b');
+    const en = box.querySelector('.en');
+    if (b) b.textContent = t('note_local_only');
+    if (en) en.textContent = t('note_local_only_en');
+  }
+
   function renderNav() {
     const cur = here();
+    renderNotice();
     const nav = document.getElementById('navHost');
     if (nav) {
       nav.className = 'topbar';
