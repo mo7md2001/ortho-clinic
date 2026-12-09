@@ -401,11 +401,14 @@
     `;
   }
 
-  function bindRecord(/** @type {number} */ id) {
-    const eb = $('#editBtn'); if (eb) eb.addEventListener('click', () => openPatientForm(id));
-    const vb = $('#visitBtn'); if (vb) vb.addEventListener('click', () => openVisitForm(id, 0));
-    const ab = $('#apptBtn'); if (ab) ab.addEventListener('click', () => openApptForm(id));
-    const db = $('#delBtn');
+  /* الأزرار بتتربط جوه الحاوية بتاعتها بس: نفس الملف بيظهر في الصفحة وفي الشيت،
+     ولو ربطنا بالـ id على مستوى الصفحة بيتعمل مستمعين على نفس الزرار والحذف يبقى بضغطة واحدة. */
+  function bindRecord(/** @type {number} */ id, /** @type {Element} */ root) {
+    const q = (/** @type {string} */ sel) => root.querySelector(sel);
+    const eb = q('#editBtn'); if (eb) eb.addEventListener('click', () => openPatientForm(id));
+    const vb = q('#visitBtn'); if (vb) vb.addEventListener('click', () => openVisitForm(id, 0));
+    const ab = q('#apptBtn'); if (ab) ab.addEventListener('click', () => openApptForm(id));
+    const db = q('#delBtn');
     if (db) db.addEventListener('click', e => {
       const b0 = /** @type {HTMLButtonElement} */ (e.currentTarget);
       if (b0.dataset.armed !== '1') { b0.dataset.armed = '1'; b0.textContent = t('delete_armed'); return; }
@@ -420,7 +423,7 @@
   function openPatient(/** @type {number} */ id) {
     if (!patientById(id)) return;
     showSheet(`<button class="close" id="sheetClose">${t('close')}</button>` + recordHtml(id));
-    bindRecord(id);
+    bindRecord(id, $('#sheet'));
   }
 
   /* زيارة: تعديل أو حذف — مستمع واحد على الشيت، مش واحد لكل فتح */
@@ -708,7 +711,7 @@
     const id = Number(new URLSearchParams(location.search).get('id') || 0);
     if (!id || !patientById(id)) { host.innerHTML = `<div class="empty">${t('patient_missing')}</div>`; return; }
     host.innerHTML = recordHtml(id);
-    bindRecord(id);
+    bindRecord(id, host);
   }
 
   /* ---------- export / import ---------- */
