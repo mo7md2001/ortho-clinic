@@ -44,7 +44,7 @@
  * |'type_knee'|'type_spine'|'type_shoulder'|'type_fracture'|'type_sports'|'type_replacement'
  * |'sev_1'|'sev_2'|'sev_3'|'kind_first'|'kind_followup'|'kind_procedure'
  * |'status_active'|'status_followup'|'status_closed'|'currency'
- * |'dash_money_title'|'dash_money_link'|'note_local_only'|'note_local_only_en'} StrKey
+ * |'dash_money_title'|'dash_money_link'|'note_local_only'|'note_local_only_en'|'foot_demo'|'export_warn'} StrKey
  */
 
 /** @type {Record<StrKey, [string, string]>} */
@@ -156,6 +156,8 @@ const STR = {
   demo_form_note: ['بيتحفظ على الجهاز ده على طول بعد الحفظ.', 'Saved on this device as soon as you save.'],
   demo_export_note: ['ملف نسخة احتياطية كامل — سيب نسخة منه بره الجهاز.', 'A full backup file — keep a copy off this device.'],
   note_local_only: ['بيانات المرضى بتتحفظ على الجهاز ده بس — مفيش سيرفر ولا حساب.', 'Patient data is saved on this device only — no server, no account.'],
+  foot_demo: ['نسخة تجريبية على بيانات نموذجية — كل اللي بيتسجل بيتحفظ في المتصفح ده بس.', 'A demo on sample data — everything recorded stays in this browser only.'],
+  export_warn: ['الملف ده فيه بيانات مرضى — متشاركوش مع حد، ومسح بيانات المتصفح بيمسح كل حاجة.', 'This file holds patient data — do not share it, and clearing browser data deletes everything.'],
   note_local_only_en: ['Patient data is saved on this device only — no server, no account.', 'Patient data is saved on this device only — no server, no account.'],
   dash_money_title: ['إيراد الشهر مقابل الشهر اللي فات', 'This month vs last month'],
   dash_money_link: ['كل الزيارات والإيرادات', 'All visits and earnings'],
