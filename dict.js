@@ -13,7 +13,7 @@
  * |'upcoming_title'|'upcoming_hint'|'service_patients'|'service_none'|'patient_missing'|'doctor_note'|'contact_title'|'contact_body'|'back_patients'
  * |'foot_saved'|'foot_offline'|'h1_today'
  * |'install_hint'|'install_btn'|'install_ready'|'install_done'|'install_menu'|'install_started'|'install_cancelled'|'install_blocked'
- * |'stat_today'|'stat_active'|'stat_due'|'stat_money'
+ * |'stat_today'|'stat_active'|'stat_due'|'stat_money'|'stat_money_label'|'stat_money_ctx'|'patient_file'|'about_title'
  * |'today_title'|'today_hint'|'overdue_title'|'overdue_hint'
  * |'cases_title'|'cases_hint'|'patients_title'|'patients_hint'
  * |'money_title'|'money_hint'|'money_this_month'|'money_last_month'|'money_total'|'money_unpaid'|'money_recent'
@@ -103,6 +103,10 @@ const STR = {
   stat_active: ['حالات مفتوحة', 'Open cases'],
   stat_due: ['متابعات متأخرة', 'Overdue follow-ups'],
   stat_money: ['ج.م محصلة في {month} من {n} زيارة', 'EGP collected in {month} from {n} visits'],
+  stat_money_label: ['محصّل الشهر ده', 'Collected this month'],
+  stat_money_ctx: ['من {n} زيارة مدفوعة في {month}', 'from {n} paid visits in {month}'],
+  patient_file: ['ملف المريض', 'Patient file'],
+  about_title: ['عن التطبيق', 'About this app'],
 
   today_title: ['مواعيد النهاردة', "Today's appointments"],
   today_hint: ['المواعيد المسجلة بتاريخ النهاردة، بالترتيب. تضيف موعد من ملف المريض.', 'Appointments recorded for today, in order. Add one from a patient file.'],
