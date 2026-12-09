@@ -26,6 +26,9 @@
   const monthName = i => t(/** @type {StrKey} */ ('month_' + (i + 1)));
   const arDate = s => { const d = parseISO(s); return d ? d.getDate() + ' ' + monthName(d.getMonth()) : '—'; };
   const hay = v => typeof v === 'object' && v ? [v.ar || '', v.en || ''].join(' ') : String(v || '');
+  /* كتابة آمنة: الصفحة الواحدة مش فيها كل العناصر، فبنعدّي اللي مش موجود */
+  const setText = (sel, val) => { const el = $(sel); if (el) el.textContent = String(val); };
+  const setHtml = (sel, val) => { const el = $(sel); if (el) el.innerHTML = String(val); };
 
   const typeOf = k => CASE_TYPES[k] || { key: 'type_knee', color: '#6E7480' };
   const typeName = k => t(typeOf(k).key);
@@ -38,6 +41,13 @@
   const state = { q: '', type: '' };
   /** @type {number} */
   let currentPatientId = 0;
+
+  /* البحث والفلتر موجودين في صفحة المرضى بس — بننضفهم لو موجودين */
+  function resetFilters() {
+    state.q = ''; state.type = '';
+    const inp = /** @type {HTMLInputElement|null} */ ($('#ptSearch'));
+    if (inp) inp.value = '';
+  }
 
   const patientById = id => DB.patients.find((/** @type {any} */ p) => p.id === id) || null;
   const casesOf = id => DB.cases.filter((/** @type {any} */ c) => c.patientId === id);
@@ -79,7 +89,7 @@
     const today = todayISO();
     const list = DB.appointments.filter((/** @type {any} */ a) => a.date === today)
       .sort((/** @type {any} */ a, /** @type {any} */ b) => String(a.time || '').localeCompare(String(b.time || '')));
-    $('#todayCount').textContent = t('count_appts', { n: list.length });
+    setText('#todayCount', t('count_appts', { n: list.length }));
     $('#todayList').innerHTML = list.length ? list.map((/** @type {any} */ a) => {
       const p = patientById(a.patientId);
       return `<div class="srow">
@@ -97,7 +107,7 @@
       .map((/** @type {any} */ c) => ({ c, d: dayDiff(c.next) || 0, p: patientById(c.patientId) }))
       .filter((/** @type {any} */ x) => x.p)
       .sort((/** @type {any} */ a, /** @type {any} */ b) => a.d - b.d);
-    $('#dueCount').textContent = t('count_cases', { n: rows.length });
+    setText('#dueCount', t('count_cases', { n: rows.length }));
     $('#overdueList').innerHTML = rows.length ? rows.map((/** @type {any} */ { c, d, p }) => `<div class="srow">
         <span class="n"><b>${esc(pick(p.name))}</b><span>${esc(typeName(c.type))} · ${esc(t('due_late', { n: Math.abs(d) }))} (${arDate(c.next)})</span></span>
         <span class="rowacts"><button class="chip mini clay" data-chase="${p.id}">${t('chase_btn')}</button><button class="chip mini" data-visit="${p.id}">${t('visit_btn')}</button><button class="chip mini" data-open="${p.id}">${t('file_btn')}</button></span>
@@ -109,7 +119,7 @@
     const open = openCases();
     const counts = Object.keys(CASE_TYPES).map(k => ({ k, n: open.filter((/** @type {any} */ c) => c.type === k).length }));
     const max = Math.max(1, ...counts.map(x => x.n));
-    $('#barsTotal').textContent = t('count_open_cases', { n: open.length });
+    setText('#barsTotal', t('count_open_cases', { n: open.length }));
     $('#typeBars').innerHTML = counts.map(({ k, n }) => `<div class="bar">
         <span class="bl">${esc(typeName(k))}</span>
         <span class="bt"><i style="width:${Math.round(n / max * 100)}%;background:${typeOf(k).color}"></i></span>
@@ -120,8 +130,8 @@
   function renderMoney() {
     if (!$('#mNow')) return;
     const m = monthEarnings();
-    $('#mNow').textContent = m.cur.toLocaleString('en-US');
-    $('#mPrev').textContent = m.last.toLocaleString('en-US');
+    setText('#mNow', m.cur.toLocaleString('en-US'));
+    setText('#mPrev', m.last.toLocaleString('en-US'));
     const diff = m.cur - m.last;
     let txt;
     if (!m.cur && !m.last) txt = t('delta_none');
@@ -129,20 +139,20 @@
     else if (!diff) txt = t('delta_same');
     else if (diff > 0) txt = t('delta_up', { pct: Math.round(diff / m.last * 100), amount: money(diff) });
     else txt = t('delta_down', { pct: Math.round(-diff / m.last * 100), amount: money(-diff) });
-    $('#mDelta').textContent = txt;
+    setText('#mDelta', txt);
     const paid = DB.visits.filter((/** @type {any} */ v) => v.paid).reduce((a, v) => a + (Number(v.fee) || 0), 0);
     const unpaid = DB.visits.filter((/** @type {any} */ v) => !v.paid).reduce((a, v) => a + (Number(v.fee) || 0), 0);
-    $('#mTotal').textContent = money(paid);
-    $('#mUnpaid').textContent = money(unpaid);
+    setText('#mTotal', money(paid));
+    setText('#mUnpaid', money(unpaid));
     const recent = DB.visits.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => String(b.date).localeCompare(String(a.date))).slice(0, 5);
-    $('#recentVisits').innerHTML = recent.length ? recent.map((/** @type {any} */ v) => {
+    setHtml('#recentVisits', recent.length ? recent.map((/** @type {any} */ v) => {
       const p = patientById(v.patientId);
       return `<div class="srow">
         <span class="t">${arDate(v.date)}</span>
         <span class="n"><b>${esc(p ? pick(p.name) : '—')}</b><span>${esc(kindName(v.kind))}</span></span>
         <span class="amt${v.paid ? '' : ' unpaid'}">${money(v.fee)}${v.paid ? '' : ' · ' + t('unpaid')}</span>
       </div>`;
-    }).join('') : `<div class="empty">${t('empty_visits')}</div>`;
+    }).join('') : `<div class="empty">${t('empty_visits')}</div>`);
   }
 
   function renderActivity() {
@@ -196,7 +206,7 @@
       if (!q) return true;
       return (hay(p.name) + ' ' + hay(p.phone) + ' ' + hay(p.notes)).toLowerCase().indexOf(q) > -1;
     });
-    $('#ptCount').textContent = t('count_patients', { n: list.length });
+    setText('#ptCount', t('count_patients', { n: list.length }));
     if (!DB.patients.length) {
       $('#plist').innerHTML = `<div class="empty">${t('empty_patients')}</div>`;
       return;
@@ -238,8 +248,7 @@
       const b0 = e.currentTarget;
       if (b0.dataset.armed !== '1') { b0.dataset.armed = '1'; b0.textContent = t('clear_armed'); return; }
       Store.clearAll();
-      state.q = ''; state.type = '';
-      /** @type {HTMLInputElement} */ ($('#ptSearch')).value = '';
+      resetFilters();
       renderAll();
       toast(t('toast_cleared'));
     });
@@ -488,8 +497,7 @@
         toast(t('toast_saved_edit'));
       } else {
         const r = Store.addPatient(f);
-        state.q = ''; state.type = '';
-        /** @type {HTMLInputElement} */ ($('#ptSearch')).value = '';
+        resetFilters();
         renderAll();
         openPatient(r.patient.id);
         toast(t('toast_saved_patient', { name: pick(r.patient.name) }));
@@ -644,7 +652,7 @@
     const today = todayISO();
     const list = DB.appointments.filter((/** @type {any} */ a) => a.date > today)
       .sort((/** @type {any} */ a, /** @type {any} */ b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
-    const cnt = $('#upcomingCount'); if (cnt) cnt.textContent = t('count_appts', { n: list.length });
+    setText('#upcomingCount', t('count_appts', { n: list.length }));
     $('#upcomingList').innerHTML = list.length ? list.map((/** @type {any} */ a) => {
       const p = patientById(a.patientId);
       return `<div class="srow">
@@ -738,8 +746,7 @@
       $('#importGo').addEventListener('click', () => {
         try {
           Store.importData(obj);
-          state.q = ''; state.type = '';
-          /** @type {HTMLInputElement} */ ($('#ptSearch')).value = '';
+          resetFilters();
           closeSheet();
           renderAll();
           toast(t('toast_imported', { p: nP }));
