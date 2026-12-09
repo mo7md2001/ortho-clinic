@@ -8,6 +8,15 @@
 <meta name="theme-color" content="#12203A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عيادة الأمل — إدارة الحالات</title>
+<meta name="description" content="نظام إدارة عيادة جراحة العظام: المرضى، الحالات المصنفة بالألوان، المتابعات والزيارات. Arabic and English.">
+<meta name="theme-color" content="#12203A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,8 +30,8 @@
 <header id="navHost"></header>
 <main class="page">
   <div class="demo" role="note">
-    <b>نسخة تجريبية للعرض — من فضلك ما تدخلش بيانات مرضى حقيقية ولا مواعيد حقيقية.</b>
-    <span class="en">Portfolio demo — do not enter real patient data or real bookings.</span>
+    <b data-i18n="note_local_only">بيانات المرضى بتتحفظ على الجهاز ده بس — مفيش سيرفر ولا حساب.</b>
+    <span class="en" data-i18n="note_local_only_en">Patient data is saved on this device only — no server, no account.</span>
   </div>
 
   <section class="hero-card">
@@ -50,17 +59,51 @@
       <div class="row">
         <div class="grow">
           <h2 data-i18n="today_title">مواعيد النهاردة</h2>
-          <p class="hint" data-i18n="today_hint">المواعيد المسجلة بتاريخ النهاردة، بالترتيب.</p>
+          <p class="hint" data-i18n="today_hint">المواعيد المسجلة بتاريخ النهاردة، بالترتيب. تضيف موعد من ملف المريض.</p>
         </div>
         <span class="chip flat" id="todayCount">0</span>
       </div>
       <div class="slist" id="todayList"></div>
     </div>
     <div class="panel">
-      <h2 data-i18n="activity_title">آخر الحركة</h2>
-      <p class="hint" data-i18n="activity_hint">أحدث الزيارات والمرضى اللي اتسجلوا في العيادة.</p>
-      <div class="slist" id="activityList"></div>
+      <div class="row">
+        <div class="grow">
+          <h2 data-i18n="overdue_title">متابعات متأخرة</h2>
+          <p class="hint" data-i18n="overdue_hint">حالات لسه مفتوحة وعدّت تاريخ المتابعة بتاعها.</p>
+        </div>
+        <span class="chip flat" id="dueCount">0</span>
+      </div>
+      <div class="slist" id="overdueList"></div>
     </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="row">
+        <div class="grow">
+          <h2 data-i18n="cases_title">الحالات المفتوحة حسب النوع</h2>
+          <p class="hint" data-i18n="cases_hint">كل حالة لسه مفتوحة محسوبة على نوعها، من البيانات المسجلة فعلاً.</p>
+        </div>
+        <span class="chip flat" id="barsTotal">0</span>
+      </div>
+      <div class="bars" id="typeBars"></div>
+    </div>
+    <div class="panel" id="money">
+      <h2 data-i18n="dash_money_title">إيراد الشهر مقابل الشهر اللي فات</h2>
+      <p class="hint" data-i18n="money_hint">المحصّل بيتحسب من الزيارات المسجلة «مدفوعة» بس — مفيش رقم بيتكتب بإيدك.</p>
+      <div class="grid2 tight">
+        <div class="stat"><b id="mNow">0</b><span data-i18n="money_this_month">الشهر الحالي</span></div>
+        <div class="stat"><b id="mPrev">0</b><span data-i18n="money_last_month">الشهر اللي فات</span></div>
+      </div>
+      <p class="hint" id="mDelta" style="margin:12px 0 0"></p>
+      <p class="hint" style="margin:10px 0 0"><a class="chip" href="earnings.html" data-i18n="dash_money_link">كل الزيارات والإيرادات</a></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 data-i18n="activity_title">آخر الحركة</h2>
+    <p class="hint" data-i18n="activity_hint">أحدث الزيارات والمرضى اللي اتسجلوا في العيادة.</p>
+    <div class="slist" id="activityList"></div>
   </div>
 
   <h2 class="sec" data-i18n="home_pages">كل قسم في صفحته</h2>
