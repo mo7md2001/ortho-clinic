@@ -80,8 +80,11 @@
     $('#statToday').textContent = String(appts);
     $('#statActive').textContent = String(open);
     $('#statDue').textContent = String(overdue);
+    setText('#statTodayCtx', t('count_appts', { n: appts }));
+    setText('#statActiveCtx', t('count_open_cases', { n: open }));
+    setText('#statDueCtx', t('count_cases', { n: overdue }));
     $('#statMoney').textContent = m.cur.toLocaleString('en-US');
-    $('#statMoneyUnit').textContent = t('stat_money', { month: monthName(new Date().getMonth()), n: m.curN });
+    $('#statMoneyUnit').textContent = t('stat_money_ctx', { month: monthName(new Date().getMonth()), n: m.curN });
   }
 
   function renderToday() {
@@ -778,6 +781,14 @@
     });
     document.addEventListener('click', e => {
       const el = /** @type {HTMLElement} */ (e.target);
+      const actEl = el.closest('[data-act]');
+      if (actEl) {
+        const act = /** @type {HTMLElement} */ (actEl).dataset.act;
+        if (act === 'new-patient') { openPatientForm(0); return; }
+        if (act === 'new-appt') { pickPatient('appt'); return; }
+        if (act === 'new-visit') { pickPatient('visit'); return; }
+        if (act === 'money') { const mBox = $('#money'); if (mBox) mBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      }
       const vBtn = el.closest('[data-visit]');
       if (vBtn) { openVisitForm(Number(/** @type {HTMLElement} */ (vBtn).dataset.visit), 0); return; }
       const cBtn = el.closest('[data-chase]');
@@ -788,16 +799,6 @@
       if (openBtn) { openPatient(Number(/** @type {HTMLElement} */ (openBtn).dataset.open)); return; }
     });
     on('#topAddBtn', 'click', () => openPatientForm(0));
-    const quick = $('#quick');
-    if (quick) quick.addEventListener('click', e => {
-      const b = /** @type {HTMLElement} */ (e.target).closest('[data-act]');
-      if (!b) return;
-      const act = /** @type {HTMLElement} */ (b).dataset.act;
-      if (act === 'new-patient') openPatientForm(0);
-      else if (act === 'new-appt') pickPatient('appt');
-      else if (act === 'new-visit') pickPatient('visit');
-      else if (act === 'money') { const m = $('#money'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    });
     on('#sheet', 'click', onSheetClick);
     on('#drawer', 'click', e => { if (/** @type {HTMLElement} */ (e.target).id === 'drawer') closeSheet(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
