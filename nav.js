@@ -163,7 +163,7 @@
       foot.innerHTML = `
         <div class="foot-in">
           <div class="foot-links">${LINKS.map(([href, key]) => `<a href="${href}">${t(/** @type {any} */ (key))}</a>`).join('')}</div>
-          <div class="foot-note"><span data-i18n="note_local_only">${t('note_local_only')}</span></div>
+          <div class="foot-note"><span data-i18n="foot_demo">${t('foot_demo')}</span></div>
         </div>`;
     }
 
