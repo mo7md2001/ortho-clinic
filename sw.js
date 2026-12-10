@@ -1,5 +1,5 @@
 /* عيادة الأمل — service worker: تخزين الغلاف للعمل بدون إنترنت */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = 'jazzar-clinic-' + VERSION;
 const SHELL = ['./', './index.html', './patients.html', './patient.html', './appointments.html',
   './services.html', './service.html', './earnings.html', './doctors.html', './contact.html',
