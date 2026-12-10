@@ -1,5 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="عيادة الأمل">
-  <rect width="512" height="512" rx="112" fill="#12203A"/>
-  <path d="M256 128v256M128 256h256" stroke="#C4694A" stroke-width="52" stroke-linecap="round"/>
-  <circle cx="256" cy="256" r="168" fill="none" stroke="#BFE3D6" stroke-width="14" opacity=".55"/>
+  <rect width="512" height="512" rx="112" fill="#0A3230"/>
+  <g transform="rotate(-34 256 256)">
+    <g fill="#FAF8F3">
+      <circle cx="176" cy="198" r="60"/>
+      <circle cx="176" cy="314" r="60"/>
+      <rect x="176" y="198" width="62" height="116"/>
+    </g>
+    <g fill="#B4552F">
+      <circle cx="336" cy="198" r="60"/>
+      <circle cx="336" cy="314" r="60"/>
+      <rect x="274" y="198" width="62" height="116"/>
+    </g>
+  </g>
 </svg>
