@@ -20,6 +20,7 @@
  * |'activity_title'|'activity_hint'|'search_ph'|'chip_all'|'file_btn'
  * |'empty_today'|'empty_overdue'|'empty_patients'|'empty_visits'|'empty_activity'|'empty_cases'|'empty_appts'|'no_results'
  * |'count_patients'|'count_cases'|'count_appts'|'count_open_cases'
+ * |'count_patients_one'|'count_cases_one'|'count_appts_one'|'count_open_cases_one'|'years_one'|'stat_money_ctx_one'
  * |'month_1'|'month_2'|'month_3'|'month_4'|'month_5'|'month_6'|'month_7'|'month_8'|'month_9'|'month_10'|'month_11'|'month_12'
  * |'due_late'|'due_today'|'due_in'|'due_none'|'years'|'no_phone'
  * |'act_visit'|'act_new_patient'|'paid'|'unpaid'
@@ -105,6 +106,7 @@ const STR = {
   stat_money: ['ج.م محصلة في {month} من {n} زيارة', 'EGP collected in {month} from {n} visits'],
   stat_money_label: ['محصّل الشهر ده', 'Collected this month'],
   stat_money_ctx: ['من {n} زيارة مدفوعة في {month}', 'from {n} paid visits in {month}'],
+  stat_money_ctx_one: ['من {n} زيارة مدفوعة في {month}', 'from {n} paid visit in {month}'],
   patient_file: ['ملف المريض', 'Patient file'],
   about_title: ['عن التطبيق', 'About this app'],
 
@@ -173,9 +175,13 @@ const STR = {
   no_results: ['مفيش نتايج بالبحث ده.', 'No results for this search.'],
 
   count_patients: ['{n} مريض', '{n} patients'],
+  count_patients_one: ['{n} مريض', '{n} patient'],
   count_cases: ['{n} حالة', '{n} cases'],
+  count_cases_one: ['{n} حالة', '{n} case'],
   count_appts: ['{n} موعد', '{n} appointments'],
+  count_appts_one: ['{n} موعد', '{n} appointment'],
   count_open_cases: ['{n} حالة مفتوحة', '{n} open cases'],
+  count_open_cases_one: ['{n} حالة مفتوحة', '{n} open case'],
 
   month_1: ['يناير', 'January'],
   month_2: ['فبراير', 'February'],
@@ -195,6 +201,7 @@ const STR = {
   due_in: ['متابعة بعد {n} يوم', 'Follow-up in {n} days'],
   due_none: ['مفيش متابعة مطلوبة', 'No follow-up due'],
   years: ['{n} سنة', '{n} years'],
+  years_one: ['{n} سنة', '{n} year'],
   no_phone: ['بدون تليفون', 'No phone'],
 
   act_visit: ['زيارة {kind} — {name}', '{kind} visit — {name}'],
@@ -338,7 +345,9 @@ function getLang() { return LANG; }
  * @param {Record<string, string|number>} [vars]
  */
 function t(key, vars) {
-  const entry = STR[key];
+  /* إنجليزي بس: صيغة المفرد لما العدد 1 (1 appointment مش 1 appointments) */
+  const k = (LANG === 'en' && vars && Number(vars.n) === 1 && STR[key + '_one']) ? key + '_one' : key;
+  const entry = STR[k];
   if (!entry) return String(key);
   let out = entry[LANG === 'en' ? 1 : 0];
   if (vars) {
