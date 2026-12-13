@@ -53,7 +53,7 @@ const STR = {
   app_name: ['عيادة مِرقاة — ديمو', 'Mirqat Clinic — Demo'],
   doc_name: ['د. سامي — طبيب افتراضي', 'Dr. Sami — fictional'],
   app_specialty: ['جراحة العظام والمفاصل', 'Orthopaedics & joints'],
-  doc_title: ['عيادة الأمل — إدارة الحالات', 'Al Amal Clinic — Case management'],
+  doc_title: ['عيادة مِرقاة — إدارة الحالات', 'Mirqat Clinic — Case management'],
   lang_btn: ['English', 'عربي'],
 
   nav_today: ['لوحة اليوم', 'Today'],
