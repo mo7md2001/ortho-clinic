@@ -164,6 +164,10 @@
         <div class="foot-in">
           <div class="foot-links">${LINKS.map(([href, key]) => `<a href="${href}">${t(/** @type {any} */ (key))}</a>`).join('')}</div>
           <div class="foot-note"><span data-i18n="foot_demo">${t('foot_demo')}</span></div>
+          <div class="foot-contact" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px">
+            <a href="https://wa.me/201063705088" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:#25D366;color:#fff;font-weight:600;text-decoration:none">${(document.documentElement.lang === 'ar' ? 'كلمنا على واتساب' : 'Chat on WhatsApp')}</a>
+            <a href="tel:+201063705088" dir="ltr" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;border:1px solid currentColor;font-weight:600;text-decoration:none">+20 106 370 5088</a>
+          </div>
         </div>`;
     }
 
