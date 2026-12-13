@@ -164,9 +164,17 @@
         <div class="foot-in">
           <div class="foot-links">${LINKS.map(([href, key]) => `<a href="${href}">${t(/** @type {any} */ (key))}</a>`).join('')}</div>
           <div class="foot-note"><span data-i18n="foot_demo">${t('foot_demo')}</span></div>
-          <div class="foot-contact" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px">
-            <a href="https://wa.me/201063705088" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:#25D366;color:#fff;font-weight:600;text-decoration:none">${(document.documentElement.lang === 'ar' ? 'كلمنا على واتساب' : 'Chat on WhatsApp')}</a>
-            <a href="tel:+201063705088" dir="ltr" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;border:1px solid currentColor;font-weight:600;text-decoration:none">+20 106 370 5088</a>
+          <div class="foot-contact" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+            <p style="margin:0;max-width:46ch;font-size:12.5px;line-height:1.6;opacity:.85">${(document.documentElement.lang === 'ar'
+              ? 'الرقم اللي تحت بيوصل للمطوّر اللي عمل الديمو ده، مش للعيادة. ده موقع تجريبي ببيانات وهمية — من فضلك متبعتش بيانات مرضى أو حجوزات أو بيانات شخصية من خلاله.'
+              : 'The number below reaches the developer who built this demo, not the clinic. This is a sample site with made-up data - please do not send patient, booking or personal details through it.')}</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+              <a href="https://wa.me/201063705088" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:#25D366;color:#fff;font-weight:600;text-decoration:none">${(document.documentElement.lang === 'ar' ? 'اسأل عن الديمو على واتساب' : 'Ask about this demo on WhatsApp')}</a>
+              <a href="tel:+201063705088" dir="ltr" style="display:inline-flex;flex-direction:column;align-items:center;padding:7px 16px;border-radius:999px;border:1px solid currentColor;font-weight:600;text-decoration:none;line-height:1.15">
+                <span>+20 106 370 5088</span>
+                <span style="font-size:9.5px;font-weight:500;opacity:.7">${(document.documentElement.lang === 'ar' ? 'مطوّر الديمو' : 'demo developer')}</span>
+              </a>
+            </div>
           </div>
         </div>`;
     }
